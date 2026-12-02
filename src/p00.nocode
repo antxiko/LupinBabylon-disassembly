@@ -1,0 +1,11 @@
+# Zonas del banco 0 donde el trazador NO puede entrar: las tablas
+# de saltos (tools/cartucho_datos.py, ZONAS_TABLA).
+0x428b 0x4291   tabla de saltos de 3 palabras de p00:428A (`call 70AB / jp (hl)`)
+0x45ac 0x45b6   tabla de saltos de 5 palabras de p00:45AB (`call 70AB / jp (hl)`)
+0x484c 0x4858   tabla de saltos de 6 palabras de p00:484B (`call 70AB / jp (hl)`)
+0x4c7c 0x4cac   tabla de saltos de 24 palabras de p00:4C7B (`call 70AB / jp (hl)`)
+0x4e3b 0x4e45   tabla de saltos de 5 palabras de p00:4E3A (`call 70AB / jp (hl)`)
+0x50f4 0x5100   tabla de saltos de 6 palabras de p00:50F3 (`call 70AB / jp (hl)`)
+0x534a 0x5352   tabla de saltos de 4 palabras de p00:5349 (`call 70AB / jp (hl)`)
+0x566c 0x5672   tabla de saltos de 3 palabras de p00:566B (`call 70AB / jp (hl)`)
+0x5dcf 0x5de3   tabla de saltos de 10 palabras de p00:5DCE (`call 70AB / jp (hl)`)

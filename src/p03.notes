@@ -1,0 +1,434 @@
+# Notas del banco 03
+
+
+# --- A MANO, POR TANDAS (seccion que reescribe tools/mete_notas.py desde work/notas_pNN.txt) ---
+B 0xA000 El banco 3: el motor de musica y sonido (el mismo de Toho que el de Cagliostro) y sus datos. Tres
+B 0xA000 entradas: A000 (la cabecera), A003 (callar), A006 (que suene A), A009 (un paso por cuadro).
+L 0xA00E cabecera
+B 0xA00E Copia las 4 palabras de la cabecera (HL, la de A00C apunta a A480) a F100: la tabla de canciones,
+B 0xA00E la de duraciones, la de envolventes de tono y la de volumen.
+L 0xA017 calla
+B 0xA017 Calla todo: ninguna voz activa (F10B = 0), las 8 voces a 0 y GICINI.
+C 0xA017 F10B: las voces activas
+C 0xA01E F10C = FF
+C 0xA023 las 8 voces a 0
+C 0xA026 GICINI
+L 0xA02A suena
+B 0xA02A Hace sonar la cancion o el sonido A: su palabra en la tabla de F100 apunta a sus voces (3 bytes
+B 0xA02A cada una: la voz y su comienzo; el bit 2-3 del primer byte acaba la lista). Las voces de un sonido
+B 0xA02A con mas prioridad tapan las de la musica (F10B, una por bit).
+C 0xA032 x 2
+C 0xA037 la tabla de canciones
+C 0xA03D su palabra
+C 0xA044 IX = sus voces
+C 0xA046 C = las voces que usa, B = cuantas
+L 0xA04B suena_voces
+C 0xA04B el byte de la voz
+C 0xA04D bits 2-3: se acabo la lista
+C 0xA052 la voz (p03:A3A9)
+C 0xA056 su bit (p03:A362)
+C 0xA05F a C
+C 0xA061 la siguiente (3 bytes)
+C 0xA064 una mas
+L 0xA067 activa_voces
+C 0xA068 ninguna: nada
+C 0xA06B quita esas voces de F10B...
+L 0xA074 arranca_voz
+C 0xA074 la voz
+C 0xA077 su numero (0-7)
+C 0xA07A IY = su ficha (F10D + 22h x voz)
+L 0xA084 busca_ficha
+L 0xA089 pon_voz
+C 0xA089 la ficha a 0
+C 0xA08C su comienzo
+C 0xA098 IY+0 = FF: activa
+C 0xA09D la voz siguiente
+C 0xA0A5 ...y las pone
+L 0xA0B5 paso
+B 0xA0B5 Un paso de la musica (cada cuadro, desde la interrupcion): para cada una de las 8 voces activas,
+B 0xA0B5 si se acabo su nota lee la siguiente orden; las envolventes de tono y volumen; y escribe en el PSG
+B 0xA0B5 el canal que le toque (voz / 2), si no lo ocupa otra de mas prioridad.
+C 0xA0B5 ninguna activa: nada
+C 0xA0BC la ficha de la voz 0
+C 0xA0C0 su bit
+L 0xA0C4 voz
+C 0xA0C4 esta voz esta activa?
+C 0xA0CB y suena?
+L 0xA0D2 lee_orden
+C 0xA0D2 aun dura la nota?
+C 0xA0D8 el puntero de la voz
+C 0xA0DE el byte...
+C 0xA0DF ...sus 3 bits altos...
+C 0xA0E5 ...en la tabla de p03:A1DB: nota, duracion u orden
+C 0xA0ED a la rutina, con A = el byte
+L 0xA0EF sigue_nota
+C 0xA0EF deslizandose (IX+13)?
+C 0xA0F5 el desliz (p03:A3C4)
+L 0xA0FA envolventes
+C 0xA0FA la de volumen
+C 0xA101 la de tono
+L 0xA108 al_psg
+C 0xA108 el canal del PSG: voz / 2
+C 0xA10B el que ya se escribio en este cuadro?
+C 0xA112 apunta el canal
+C 0xA116 tapada por otra: no escribe
+C 0xA121 el periodo
+C 0xA129 0: sin tono
+C 0xA12B + el ajuste (IX+10)
+C 0xA132 + el de la envolvente (IX+11)
+C 0xA13E el registro del tono (canal x 2)...
+C 0xA147 ...y el alto
+C 0xA14C con la envolvente del PSG?
+C 0xA152 si: el volumen 10h
+C 0xA154 R13 (la forma)
+C 0xA15C R11...
+C 0xA164 ...y R12 (el periodo de la envolvente)
+L 0xA16C volumen
+C 0xA16C el volumen - la atenuacion
+C 0xA172 no baja de 0
+L 0xA176 pon_volumen
+C 0xA17A (IX+14)
+L 0xA17D volumen_psg
+C 0xA17E R8 + canal
+L 0xA187 mezclador
+C 0xA187 R7 = 9Ch
+C 0xA18E el canal 4 (el ruido?)
+L 0xA196 dura
+C 0xA196 la duracion - 1
+C 0xA1A5 acabada: la envolvente de volumen...
+C 0xA1AB ...desde el principio
+C 0xA1AE ...y la de tono
+C 0xA1B4 la duracion otra vez desde la guardada (IX+20/21)
+C 0xA1C0 IX+1 = 0: lee la siguiente orden
+L 0xA1C7 voz_siguiente
+C 0xA1C7 la ficha siguiente
+C 0xA1CC el bit siguiente
+C 0xA1D0 las 8
+C 0xA1D5 F10C = FF
+L 0xA1EB nota
+B 0xA1EB 00-7F: una nota. Bits 0-3 la nota (0-11; con los bits 2-3 a 1 y nota 12-15, silencio), bits 4-6
+B 0xA1EB la octava (cada una, el periodo a la mitad). La tabla de p03:A36A, con la transposicion (IX+12).
+C 0xA1EB sin desliz
+C 0xA1F3 C = el byte
+C 0xA1F4 silencio?
+C 0xA1FA la transposicion (p03:A444)
+C 0xA1FF la nota...
+C 0xA206 ...su periodo en p03:A36A
+C 0xA212 la octava
+C 0xA214 la 0: tal cual
+L 0xA21A octava
+C 0xA21A el periodo a la mitad por octava
+L 0xA221 pon_periodo
+L 0xA227 nota_on
+C 0xA227 IX+1 = FF: suena
+L 0xA22F duracion
+B 0xA22F 80-DF: la duracion de las notas siguientes: el byte - 80h en la tabla de F102.
+C 0xA22F el indice
+C 0xA234 la tabla de duraciones
+C 0xA23A su duracion
+L 0xA26C orden
+B 0xA26C E0-EF: una orden, el nibble bajo en la tabla de p03:A24C, con su parametro detras.
+L 0xA27A orden_e0
+B 0xA27A E0 n: la envolvente de volumen n (F106) y el volumen a 15.
+L 0xA288 orden_e1
+B 0xA288 E1 n: la envolvente de tono n (F104).
+L 0xA291 orden_e2
+B 0xA291 E2 n: la atenuacion del volumen.
+L 0xA297 orden_e3
+B 0xA297 E3 a b c: la envolvente del PSG: forma (R13), R12 y R11; el volumen 10h.
+L 0xA2AC orden_e4
+B 0xA2AC E4: sin la envolvente del PSG.
+L 0xA2B3 orden_e5
+B 0xA2B3 E5 h l: el periodo directo (y suena).
+L 0xA2C3 orden_e6
+B 0xA2C3 E6 h l: una duracion de 16 bits.
+L 0xA2D4 orden_e7
+B 0xA2D4 E7 v d h l: desliz v, duracion d y el periodo de salida.
+L 0xA2F8 orden_e8
+B 0xA2F8 E8 n: empieza una repeticion de n vueltas.
+L 0xA305 orden_e9
+B 0xA305 E9: la vuelta siguiente, hasta acabar las n.
+L 0xA311 vueltas
+L 0xA317 orden_ea
+B 0xA317 EA d: llama a la tira de HL + d (16 bits) y guarda la vuelta.
+L 0xA327 orden_eb
+B 0xA327 EB: vuelve de la llamada.
+L 0xA330 orden_ec
+B 0xA330 EC d: salta a HL + d (16 bits): la cancion que se repite.
+L 0xA336 orden_ed
+B 0xA336 ED n: el ajuste fino del periodo.
+L 0xA33C orden_ee
+B 0xA33C EE n: la transposicion en semitonos (con signo).
+L 0xA342 orden_ef
+B 0xA342 EF: se acabo la voz; si era de ruido (bits 6-7), el mezclador otra vez.
+L 0xA358 siguiente_byte
+L 0xA359 guarda_puntero
+C 0xA359 el puntero de la voz
+C 0xA35F y la orden siguiente
+L 0xA382 limpia_voces
+B 0xA382 Las 8 fichas de voz (F10D, 22h bytes cada una) a 0.
+L 0xA393 limpia_ficha
+B 0xA393 Una ficha (IY) a 0 y su volumen a 15.
+L 0xA3A9 numero_voz
+B 0xA3A9 El numero de voz del byte A: los bits 0-1 x 2 y el bit 7 (sonido: +1).
+L 0xA3AF tabla_iy
+B 0xA3AF IY = la palabra A (ya x 2) de la tabla IY.
+L 0xA3BE salto_rel
+B 0xA3BE HL = HL + 2 + la palabra de HL: un salto relativo.
+L 0xA3C4 desliz
+B 0xA3C4 El periodo + el desliz (IX+13, con signo).
+L 0xA3D8 env_volumen
+B 0xA3D8 La envolvente de volumen A (desde 1; 0 ninguna) de la tabla de F106: su primer byte es el tiempo.
+L 0xA3EF env_tono
+B 0xA3EF La envolvente de tono A de la tabla de F104.
+L 0xA406 paso_volumen
+B 0xA406 Un paso de la envolvente de volumen: el volumen siguiente (IX+15) cada (IX+7) cuadros.
+L 0xA421 paso_tono
+B 0xA421 Un paso de la envolvente de tono: el ajuste siguiente (IX+11) cada (IX+6) cuadros.
+L 0xA43C con_signo
+B 0xA43C BC = A con signo (16 bits).
+L 0xA444 transpone
+B 0xA444 La nota C transpuesta (IX+12) semitonos, pasando de octava.
+C 0xA000 (A000: la cabecera)
+C 0xA003 (A003: callar)
+C 0xA006 (A006: que suene A)
+C 0xA009 (A009: un paso)
+C 0xA00E a F100
+C 0xA011 8 bytes
+C 0xA016 hecho
+C 0xA018 (F10B = 0)
+C 0xA01B F10A = 0
+C 0xA029 hecho
+C 0xA02A guarda los registros
+C 0xA035 A x 2
+C 0xA03B + la tabla
+C 0xA040 la palabra de la cancion
+C 0xA049 D = 0
+C 0xA04F 0Ch: se acabo
+C 0xA05A + el numero de voz
+C 0xA05C su bit
+C 0xA060 C |= el bit
+C 0xA065 hasta el byte de fin
+C 0xA067 cuantas
+C 0xA069 ninguna
+C 0xA06C E = las que no
+C 0xA071 (F10B): esas voces, quietas
+C 0xA07E 22h bytes por ficha
+C 0xA082 la 0: ya esta
+C 0xA086 una menos
+C 0xA087 la siguiente
+C 0xA08F su comienzo, la palabra de la lista...
+C 0xA092 ...(IX+1, IX+2)
+C 0xA09F la siguiente de la lista (3 bytes)
+C 0xA0A3 las B
+C 0xA0A8 las voces nuevas, activas
+C 0xA0AC repone los registros
+C 0xA0B4 hecho
+C 0xA0C2 D = 0: la voz
+C 0xA0C7 activa?
+C 0xA0C8 no
+C 0xA0CF parada
+C 0xA0D6 aun suena: las envolventes
+C 0xA0E1 los 3 bits altos...
+C 0xA0E4 ...x 2
+C 0xA0E9 la rutina
+C 0xA0EC A = el byte
+C 0xA0F3 no
+C 0xA0F8 al PSG
+C 0xA0FE el paso de volumen
+C 0xA105 el paso de tono
+C 0xA109 voz / 2
+C 0xA10E ya escrito
+C 0xA10F solo la duracion
+C 0xA113 (F10C)
+C 0xA119 tapada?
+C 0xA11A si
+C 0xA11E E = 0
+C 0xA120 C = la voz
+C 0xA124 el periodo
+C 0xA128 0?
+C 0xA12E (16 bits)
+C 0xA131 + IX+10
+C 0xA135 (16 bits)
+C 0xA138 + IX+11
+C 0xA13B (voz & 6: el canal x 2)
+C 0xA13D el bajo
+C 0xA141 el canal 3 (ruido)?
+C 0xA143 si: el mezclador
+C 0xA145 el registro alto
+C 0xA146 el alto
+C 0xA14A D = 0
+C 0xA14F con envolvente?
+C 0xA150 no
+C 0xA157 R13
+C 0xA15F R11
+C 0xA167 R12
+C 0xA16F - IX+16
+C 0xA175 por debajo de 0: 0
+C 0xA176 0-15
+C 0xA178 + 10h si envolvente
+C 0xA17D el canal
+C 0xA180 R8 + canal
+C 0xA185 a la duracion
+C 0xA189 R7
+C 0xA18E el volumen 4
+C 0xA192 a escribirlo
+C 0xA199 la duracion
+C 0xA19C - 1
+C 0xA19E 0?
+C 0xA19F (IX+3)
+C 0xA1A2 (IX+2)
+C 0xA1A8 la de volumen
+C 0xA1B1 la de tono
+C 0xA1B7 la guardada
+C 0xA1BD (IX+2)
+C 0xA1C1 IX+1 = 0
+C 0xA1C4 IX+14 = 0
+C 0xA1CA (IX)
+C 0xA1CE la voz siguiente
+C 0xA1D2 hasta 8
+C 0xA1D7 (F10C)
+C 0xA1DA hecho
+C 0xA1ED el periodo a 0
+C 0xA1F6 0Ch: silencio
+C 0xA1F8 sin periodo
+C 0xA1FE B = el byte (la octava)
+C 0xA201 la nota x 2
+C 0xA203 (bits 4-6)
+C 0xA20A la tabla
+C 0xA20C el periodo
+C 0xA216 la octava a los bits 0-2
+C 0xA21C (16 bits)
+C 0xA21E una octava menos
+C 0xA221 el periodo
+C 0xA229 (IX+1)
+C 0xA22C sigue
+C 0xA231 C = el indice
+C 0xA238 la duracion
+C 0xA23D (IX+2)
+C 0xA240 IX+3 = 0
+C 0xA243 tambien la guardada
+C 0xA249 sigue
+C 0xA26C el nibble bajo
+C 0xA26E x 2
+C 0xA26F la tabla de las ordenes
+C 0xA277 A = el parametro
+C 0xA278 a ella
+C 0xA280 volumen 15
+C 0xA29C R12
+C 0xA2A1 R11
+C 0xA2A4 10h: con envolvente
+C 0xA2AD (IX+17)
+C 0xA2B0 (sin parametro)
+C 0xA2B7 el bajo
+C 0xA2BD suena
+C 0xA2C6 (y la guardada)
+C 0xA2CB el bajo
+C 0xA2D4 el desliz
+C 0xA2D8 la duracion
+C 0xA2E0 IX+3 = 0
+C 0xA2E7 el periodo alto
+C 0xA2EC y el bajo
+C 0xA2F2 suena
+C 0xA2F8 las vueltas
+C 0xA2FC donde volver
+C 0xA305 las vueltas
+C 0xA308 una menos
+C 0xA309 la ultima: sigue
+C 0xA30B si no, vuelve
+C 0xA317 la vuelta...
+C 0xA31A ...tras el desplazamiento
+C 0xA321 salta
+C 0xA327 la vuelta
+C 0xA330 salta
+C 0xA336 el ajuste
+C 0xA33C la transposicion
+C 0xA342 la voz parada
+C 0xA349 sin volumen
+C 0xA34D de sonido (bits 6-7)?
+C 0xA34F no
+C 0xA353 R7 = B8h
+C 0xA358 el byte siguiente
+C 0xA35C (IX+8, IX+9)
+C 0xA382 desde F10D
+C 0xA389 8
+C 0xA38B una
+C 0xA390 las 8
+C 0xA392 hecho
+C 0xA397 22h bytes
+C 0xA399 a 0
+C 0xA3A3 volumen 15
+C 0xA3A8 hecho
+C 0xA3A9 bits 0-1 y 7
+C 0xA3AB x 2 (el 7 al acarreo)
+C 0xA3AC musica
+C 0xA3AD sonido: + 1
+C 0xA3B2 + A
+C 0xA3B4 la palabra
+C 0xA3BB a IY
+C 0xA3BE el desplazamiento
+C 0xA3C2 HL + el
+C 0xA3C4 el desliz
+C 0xA3CA el periodo
+C 0xA3D0 + el desliz
+C 0xA3D8 0: ninguna
+C 0xA3DB la tabla
+C 0xA3E2 su tiempo
+C 0xA3E5 (IX+7)
+C 0xA3E8 su puntero (IX+0C)
+C 0xA3EF 0: ninguna
+C 0xA3F2 la tabla
+C 0xA3F9 su tiempo
+C 0xA3FF su puntero (IX+0A)
+C 0xA406 el puntero
+C 0xA40D el volumen
+C 0xA411 el tiempo - 1
+C 0xA414 aun no
+C 0xA416 el tiempo siguiente
+C 0xA41A el puntero
+C 0xA421 el puntero
+C 0xA428 el ajuste
+C 0xA42C el tiempo - 1
+C 0xA42F aun no
+C 0xA431 el tiempo siguiente
+C 0xA435 el puntero
+C 0xA43D negativo: B = FF
+C 0xA441 hecho
+C 0xA442 positivo: B = 0
+C 0xA444 la transposicion
+C 0xA448 0: nada
+C 0xA449 negativa
+C 0xA44C B = cuantos, A = la nota, C = la octava
+C 0xA44F una nota mas
+C 0xA450 pasa de 11...
+C 0xA454 ...octava siguiente
+C 0xA456 los B
+C 0xA45A al reves
+C 0xA45F una nota menos
+C 0xA463 octava de antes
+C 0xA466 los B
+C 0xA468 la octava a los bits 4-6
+C 0xA470 + la nota
+C 0xA473 B = cuantos
+C 0xA475 la nota
+C 0xA477 C = la octava
+# --- fin de las notas por tandas ---
+
+# ---- zonas de datos: las escribe tools/zonas.py, no tocar a mano ----
+D 0xa00c 0xa00e musica_cabecera_ptr  La palabra de la cabecera de la musica (p00:4054)
+D 0xa1db 0xa1eb musica_tipos  Las 8 rutinas por los 3 bits altos del byte de la voz (p03:A0E5): nota (00-7F), duracion (80-DF), orden (E0-FF)
+D 0xa24c 0xa26c musica_ordenes  Las 16 rutinas de las ordenes E0-EF (p03:A26F)
+D 0xa362 0xa36a musica_bits  El bit de cada una de las 8 voces (p03:A056)
+D 0xa36a 0xa382 musica_periodos  Los periodos del PSG de las 12 notas de la octava mas grave (p03:A206; cada octava, la mitad)
+D 0xa480 0xa488 musica_cabecera  Las 4 tablas de la musica que A000 copia a F100: canciones, duraciones, envolventes de tono y de volumen
+D 0xa488 0xa4c8 musica_canciones  Las 32 canciones y sonidos (p03:A037)
+D 0xa4c8 0xb177 musica_voces_A4C8  Las listas de voces de las canciones y sus voces: notas, duraciones y ordenes E0-EF (tools/formatos.py cancion y voz las recorren como p03:A02A y p03:A0D2)
+D 0xb177 0xb178 musica_sin_leer_B177  1 byte(s) entre dos voces que ninguna lee: la de delante acaba en EF antes
+D 0xb178 0xb69c musica_voces_B178  Las listas de voces de las canciones y sus voces: notas, duraciones y ordenes E0-EF (tools/formatos.py cancion y voz las recorren como p03:A02A y p03:A0D2)
+D 0xb69c 0xb6c2 musica_duraciones  Las duraciones de los bytes 80-A5 (p03:A234)
+D 0xb6c2 0xb6d2 musica_env_tono  Las 8 envolventes de tono (p03:A3F2)
+D 0xb6d2 0xb7b8 musica_env_tono_datos  Sus datos: tiempo y ajuste, por parejas (p03:A421)
+D 0xb7b8 0xb7e4 musica_env_volumen  Las 22 envolventes de volumen (p03:A3DB)
+D 0xb7e4 0xb9e3 musica_env_volumen_datos  Sus datos: el tiempo y luego volumen y tiempo hasta un tiempo FF (p03:A406)
+D 0xb9e3 0xc000 relleno_final  FF hasta el final del banco: nada lo lee
+# ---- fin de las zonas de tools/zonas.py ----

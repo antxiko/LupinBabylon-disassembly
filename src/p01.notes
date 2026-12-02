@@ -1,0 +1,1269 @@
+# Notas del banco 01
+
+
+
+
+# --- A MANO, POR TANDAS (seccion que reescribe tools/mete_notas.py desde work/notas_pNN.txt) ---
+C 0x6002 Lupin donde cayo (C180), o en 0,0 en la fase 6 (el `ld bc,0` de p00:5FFF)
+C 0x6006 C038 = C039 = C04D = 0
+C 0x6014 sus sprites en su sitio
+L 0x6018 celda_cae
+B 0x6018 La celda: mientras corre C0A7 caen 8 cosas (el tipo 14h, una tras otra cada 18 cuadros de C0A5)
+B 0x6018 desde arriba; las que salen por abajo vuelven a empezar. Acarreo si una toca a Lupin.
+C 0x6018 se acabo el tiempo: nada (sin acarreo)
+C 0x601F desde C120
+C 0x6023 el hueco 2
+C 0x6028 el tipo 14h
+C 0x602D 8 a la vez
+L 0x602F celda_una
+C 0x6032 fuera: puede salir otra
+C 0x6039 la mueve y mira si toca (p01:6097)
+C 0x603C toca: acarreo
+L 0x603D celda_siguiente
+C 0x6040 la siguiente (4 bytes)
+C 0x6042 C039 + 1
+L 0x6050 celda_sale
+C 0x6050 aun no toca (C0A5)
+C 0x605C sus patrones
+C 0x605F la columna de la cosa: C039 x 12...
+C 0x6068 ...Y = BFh - eso
+C 0x606E el patron
+C 0x6074 la mitad sale por la izquierda...
+C 0x6076 C0A5 = 18 cuadros hasta la siguiente
+C 0x607D ...mirando a la derecha desde X = 10h
+L 0x608A celda_izquierda
+C 0x608A ...y la otra mitad desde la derecha (X = E0), mirando a la izquierda
+L 0x6097 celda_mueve
+C 0x6097 un paso (1 punto)
+C 0x609F fuera: Y = E0
+L 0x60A3 celda_toca
+C 0x60A3 caja 0808h
+C 0x60AA toca: fuera
+C 0x60AE a Lupin: acarreo
+C 0x60AF al globo: estalla
+L 0x60B4 celda_puerta
+B 0x60B4 Acabado el tiempo (C0A7 = 0) sale la puerta: C120 (IY+3) = FF cuando ya esta. Acarreo cuando Lupin
+B 0x60B4 llega abajo del todo (Y >= 97h).
+C 0x60B4 aun corre: nada
+C 0x60BF FF: la puerta ya esta
+C 0x60C6 E0: aun no
+C 0x60CA caja 0F0Fh
+C 0x60D2 la quita
+L 0x60E0 celda_abre
+B 0x60E0 Pone la puerta (el tipo 21h) en C120 (Y = 57h, X = 80h).
+C 0x60E3 el tipo 21h
+C 0x60E8 el hueco 2
+C 0x60F4 sus patrones
+L 0x611C celda_salida
+C 0x611C Lupin abajo del todo (Y >= 97h)?
+C 0x6121 si: acarreo
+L 0x6123 escena7
+B 0x6123 La escena de la fase 8 (p01:61F9): los coches de C12C con el banco 14.
+L 0x61F9 escena_fase8
+B 0x61F9 El primer juego de premio (la fase 8, C036 = 7): Lupin (tipo 1Dh) en la habitacion de la fase 8
+B 0x61F9 900 cuadros; lo que coja suma.
+C 0x61F9 la fase 7 (la octava)
+C 0x6216 el tipo 1Dh
+C 0x621E la posicion de p01:6464
+C 0x6229 el tipo 5, hueco 10
+C 0x623B la musica 9
+C 0x6240 monta la habitacion
+C 0x6243 900 cuadros
+L 0x624A premio1_bucle
+C 0x624D el mando
+C 0x6262 hasta que se acabe el tiempo
+C 0x626A vuelve a la fase y la habitacion de antes
+L 0x6289 premio1_lupin
+L 0x62BC premio1_cosas
+L 0x6363 premio1_c140
+L 0x6384 premio1_c120
+L 0x6416 premio1_toca
+L 0x650A escena_fase9
+B 0x650A El segundo juego de premio (la fase 8, C036 = 8): igual, con el tipo 1Eh y la musica 8.
+C 0x650A la fase 8 (la novena)
+C 0x6527 el tipo 1Eh
+C 0x652F la posicion de p01:6797
+C 0x6542 la musica 8
+C 0x654A 900 cuadros
+L 0x6556 premio2_bucle
+L 0x658F premio2_lupin
+L 0x6635 premio2_cosas
+L 0x66C9 premio2_toca
+L 0x66FC suma_1
+C 0x66FC una unidad
+L 0x66FF suma_dinero
+B 0x66FF Suma HL al dinero: C05F (lo que se ve, hasta 9999), C061 (cada 30, una vida mas hasta 8, con la
+B 0x66FF musica 12h) y C063 (cada 100, la ruleta de los juegos de premio, p01:67AF).
+C 0x66FF C065 = lo que se suma
+C 0x6708 tope 9999 (270Fh)
+C 0x6710 pasado: - 10000
+C 0x6716 C05F
+C 0x671A en el marcador
+C 0x671D C061 + lo mismo
+C 0x6726 tope 29
+C 0x672E pasado: - 30...
+C 0x6734 ...y una vida mas, hasta 8
+C 0x6740 su corazon
+C 0x6748 la musica 12h
+L 0x674E guarda_c061
+C 0x6752 C063 + lo mismo
+C 0x675B tope 99
+C 0x6763 pasado: - 100...
+C 0x676B ...y la ruleta
+L 0x6774 lupin_cuadros
+L 0x67AF ruleta
+B 0x67AF La ruleta (cada 100 de C063): una escena con las fichas del banco 9; con B o al acabar 300 cuadros
+B 0x67AF se para y lleva a uno de los dos juegos de premio (C05C impar: p01:650A; par: p01:61F9). Despues,
+B 0x67AF vuelta a la fase.
+C 0x67AF p02:8E8B
+C 0x67B2 guarda fase y habitacion
+C 0x67C3 calla
+C 0x67C6 guarda donde estaba Lupin
+C 0x67C9 la pantalla (p01:6844)
+C 0x67CC los sprites (p01:6858)
+C 0x67D7 la musica 1Eh
+C 0x67DC gira (p01:68F1)
+C 0x67E7 p01:6965
+C 0x67EA 300 cuadros
+L 0x67F1 ruleta_espera
+C 0x67F9 el mando: B para
+L 0x6801 ruleta_juego
+C 0x6801 C05C par o impar
+L 0x6810 ruleta_vuelve
+C 0x6810 la fase y la habitacion de antes
+C 0x681F Lupin donde estaba
+L 0x682F guarda_pos
+L 0x6844 ruleta_pantalla
+C 0x6844 la VRAM 0C00-5FFF a AAh
+C 0x684F la fase 9 (la celda) para la paleta
+L 0x6858 ruleta_sprites
+C 0x6858 el banco 9
+L 0x68C8 ruleta_cae
+L 0x68F1 ruleta_gira
+L 0x691F mueve4
+B 0x691F Mueve A sprites desde IY (24 en la ruleta) en una de 4 direcciones (tabla p01:6928): 0 X - 4,
+B 0x691F 1 Y - 2, 2 X + 4, 3 Y + 2.
+L 0x6965 ruleta_fichas
+L 0x6A3F tesoros
+B 0x6A3F Los tesoros de la habitacion (p01:7ECF por fase, una palabra por habitacion: n y n fichas de 4
+B 0x6A3F bytes: Y, X, tipo de sprite 1Fh-26h, la columna o fila que hace que salga). Uno a la vez en C168
+B 0x6A3F (IY+3 = cual toca); se queda 300 cuadros cayendo y, si Lupin lo coge, suma lo de p01:6B68.
+C 0x6A43 recien empezada la habitacion: el primero
+C 0x6A51 la tabla de la fase...
+C 0x6A57 ...la palabra de la habitacion
+C 0x6A60 el hueco 20 (14h)
+C 0x6A65 tras el contador
+C 0x6A67 no se ve ninguno: p01:6AAC
+C 0x6A74 lo toca Lupin? (caja 0F0Fh)
+C 0x6A80 si: lo coge
+L 0x6A84 tesoro_cae
+C 0x6A84 se acabo su tiempo (C0A5): fuera
+C 0x6A8C suelo debajo?
+C 0x6A93 no: Y + 1...
+C 0x6A9D ...hasta D0h
+L 0x6AA0 tesoro_fuera
+C 0x6AA0 fuera y el siguiente (IY+3 + 1)
+L 0x6AAC tesoro_toca_salir
+C 0x6AAC ya salieron todos?
+C 0x6AB3 su ficha: IX + 4 x cual
+C 0x6ABA toca salir? (p01:6AF6)
+C 0x6ABE si: sale
+L 0x6AC2 coge_tesoro
+C 0x6AC2 C035 = la habitacion: en esta y las de antes ya no salen mas
+C 0x6ACD el sonido 0Bh
+C 0x6AD2 fuera...
+C 0x6ADA ...su ficha
+C 0x6AE7 su tipo - 1Fh: lo que vale (p01:6B68)
+C 0x6AF2 al dinero
+L 0x6AF6 tesoro_sale
+B 0x6AF6 Sale el tesoro de IX? (NZ si). No en las habitaciones ya vaciadas (C0DE >= C034). Si el byte 3 es
+B 0x6AF6 menor que 10h, cuando Lupin pasa la columna (x 16) en X; si no, la fila (nibble bajo x 16) en Y.
+C 0x6AFE ya vaciada: no
+C 0x6B00 el byte 3
+C 0x6B05 fila
+C 0x6B07 x 16
+C 0x6B10 Lupin en X entre eso y eso + 8?
+L 0x6B1B tesoro_si
+C 0x6B1B NZ: sale
+L 0x6B1E tesoro_fila
+C 0x6B1E el nibble bajo x 16, contra la Y de Lupin
+L 0x6B34 tesoro_no
+C 0x6B34 Z: no
+L 0x6B36 pon_tesoro
+B 0x6B36 Pone el tesoro de IX en C168 (dos sprites, patrones 68h y 6Ch) con su tipo y 300 cuadros (C0A5).
+C 0x6B36 Y
+C 0x6B46 X
+C 0x6B4F su tipo de sprite
+C 0x6B5D sus patrones
+C 0x6B60 300 cuadros
+L 0x6B78 recarga
+B 0x6B78 La recarga que solto un enemigo (C17C, p00:4BBB): mientras dure C0A7, si Lupin la toca suma un
+B 0x6B78 chicle de su tipo (C080 + tipo, hasta 4) con el sonido 0Bh; al acabar, desaparece.
+C 0x6B7C no hay
+C 0x6B82 se acabo el tiempo: fuera
+C 0x6B8A la toca?
+C 0x6B97 el sonido 0Bh
+C 0x6B9C fuera
+C 0x6BA4 su tipo (C17F)
+C 0x6BA9 C080 + tipo
+C 0x6BAE + 1...
+C 0x6BAF ...hasta 4
+C 0x6BB3 el marcador
+L 0x6BBC fase_escondida
+B 0x6BBC Al continuar (D <> 0): con V pulsada y ninguna de W, X, Y, Z, las teclas S, T y U (fila 5 de la
+B 0x6BBC matriz, bits 0-2, a 0 si se pulsan) dan la fase en binario (0-6). Sin V se queda la que se llevaba.
+C 0x6BBC D = 0 (partida nueva): fase 0
+C 0x6BC1 la fila 5: S T U V W X Y Z
+C 0x6BC6 alguna de W X Y Z: nada
+C 0x6BC9 V (bit 3) pulsada y los tres de abajo...
+C 0x6BCB ...menos de 7: una fase
+L 0x6BCE pon_fase
+C 0x6BCE C036
+L 0x6BE8 sin_choques
+B 0x6BE8 El modo de pruebas (C0DD bit 0, nadie lo pone): Lupin se mueve 2 puntos en la direccion del mando
+B 0x6BE8 sin mirar paredes.
+L 0x6D00 descomprime
+B 0x6D00 Descomprime DE en HL: 00-7F ese byte; 80-BF n: (n & 3F) + 1 veces el siguiente; C0-FE n ... FF:
+B 0x6D00 (n & 3F) + 1 veces la tira hasta el FF; FF: se acabo. Devuelve en BC los bytes escritos.
+C 0x6D03 el byte
+C 0x6D05 menos de 80h: tal cual
+C 0x6D0D FF: se acabo
+C 0x6D11 el bit 6: una tira
+C 0x6D15 C = cuantas veces, A = el byte
+L 0x6D18 repite
+L 0x6D20 tira
+C 0x6D24 IX = el principio de la tira
+L 0x6D26 tira_copia
+C 0x6D29 hasta el FF
+L 0x6D33 tira_otra
+C 0x6D33 otra vez la tira
+C 0x6D39 DE tras el FF
+L 0x6D3C fin_descomprime
+C 0x6D3F BC = lo escrito
+L 0x6D47 cuantas
+C 0x6D47 C = (A & 3F) + 1
+L 0x6D4D loseta_de
+B 0x6D4D HL = la loseta del mapa de C600 en la posicion B = X, C = Y (fila (Y + 1) / 8, columna X / 8).
+C 0x6D4E la columna
+C 0x6D54 la fila...
+C 0x6D5C ...x 32
+L 0x6D6E patrones
+B 0x6D6E Los patrones y colores del sprite C038 (tipo) con la direccion C04D y el cuadro C055 al hueco C039
+B 0x6D6E de la VRAM: el banco de p01:6DB0, la ficha de p01:7400, los dibujos de A000 (o la RAM D000 en
+B 0x6D6E espejo) y los colores de A138.
+C 0x6D76 el banco del tipo
+C 0x6D7B a 0xA000
+C 0x6D81 la ficha del tipo
+C 0x6D87 la lista de su direccion
+C 0x6D8F el cuadro
+C 0x6D93 el tamano de cada cuadro: n + 1
+L 0x6D9B salta_cuadros
+L 0x6DA4 cuadro_listo
+C 0x6DA7 los dibujos
+C 0x6DAA los colores
+L 0x6DDC dibujos
+B 0x6DDC Los n dibujos del cuadro (IX) a los patrones del hueco C039 (p01:7710): de la tabla de A000 o,
+B 0x6DDC con el bit 7, de la de RAM de p01:78E0 (los del banco 15 en espejo).
+C 0x6DE6 sin el bit 7: los del banco
+C 0x6DEA con el bit 7: los de RAM
+L 0x6DED dibujos_tabla
+C 0x6DF0 cuantos
+C 0x6DF6 la direccion de VRAM del hueco
+L 0x6DFF dibujo
+C 0x6DFF el numero del dibujo
+C 0x6E05 su palabra
+C 0x6E0F 32 bytes a la VRAM
+C 0x6E15 el patron siguiente
+L 0x6E2B colores
+B 0x6E2B Los colores de los n dibujos (16 bytes cada uno, la palabra de A138) a la tabla de colores del
+B 0x6E2B hueco C039 (p01:7744).
+L 0x6E3F color
+C 0x6E42 su palabra en A138
+C 0x6E4F 16 bytes a la VRAM
+L 0x6E69 coloca
+B 0x6E69 Coloca los sprites del tipo C038 desde el primero (IY): p01:6E9E, b y b pares (dY, dX) desde el
+B 0x6E69 anterior; el patron, 4 mas.
+C 0x6E72 cuantos mas
+C 0x6E75 ninguno
+L 0x6E79 coloca_uno
+C 0x6E7C Y + dY
+C 0x6E84 X + dX
+C 0x6E8B el patron + 4
+L 0x6F4F vuelca_atributos
+B 0x6F4F Los atributos de los 32 sprites (C100-C17F) a la VRAM (7600h) y C058 = 0.
+L 0x6F60 choca
+B 0x6F60 Choca el sprite de 16 de ancho en B = X, C = Y con el decorado? Z si. Mira dos columnas (X y X + 15)
+B 0x6F60 y las filas de p01:6FDA segun el tipo (C038): Y, Y + 7 y n mas de 8 en 8. Una loseta es pared si no
+B 0x6F60 es 0 y no esta en el tramo libre de la fase (p01:7045). En la fase 7 con C0E0 solo mira los pies.
+C 0x6F6E las filas de su tipo
+C 0x6F75 (el segundo byte no se lee)
+C 0x6F76 dos columnas
+L 0x6F78 choca_col
+C 0x6F7C la loseta de arriba
+C 0x6F7F pared?
+C 0x6F82 Y + 7
+L 0x6F8C choca_fila
+C 0x6F8C de 8 en 8
+C 0x6F9B la otra columna (X + 15)
+C 0x6FA5 C044 = 1: algo choca
+L 0x6FAC choca_pies
+B 0x6FAC El laberinto de la fase 7 (C0E0): solo los pies (Y + 31, X y X + 8). Si chocan arriba del todo
+B 0x6FAC (Y + 31 <= 27h), C013 = 5: la habitacion siguiente.
+L 0x6FCD choca_arriba
+C 0x6FD3 C013 = 5
+L 0x7020 pared
+B 0x7020 C044 |= 1 si la loseta (HL) es pared: ni 0 ni del tramo [primera, ultima) de la fase (p01:7045).
+C 0x7022 el tramo de la fase
+C 0x702E la loseta
+C 0x7030 0: libre
+C 0x7032 por debajo del tramo: pared
+C 0x7037 por encima: pared
+L 0x703A libre
+L 0x703C pared_si
+L 0x7059 espejo32
+B 0x7059 Los 32 bytes del patron IX en espejo a IY: cada byte del reves (p01:7089) y las dos mitades
+B 0x7059 cambiadas (la columna izquierda a la derecha).
+C 0x705E guarda IY
+C 0x7062 la mitad derecha primero
+L 0x706A espejo_byte
+C 0x7077 la otra mitad
+L 0x7089 al_reves
+B 0x7089 B = el byte (IX) con los bits del reves.
+L 0x7095 nibbles
+B 0x7095 C = B & 0F, B = B >> 4.
+L 0x70AB palabra
+B 0x70AB HL = la palabra A de la tabla HL.
+L 0x70B9 a_vram
+B 0x70B9 BC bytes de HL a la VRAM en DE (17 bits: R14 con los dos altos), con OTIR.
+C 0x70BA el puerto del VDP + 1
+C 0x70C3 R45 = 0
+C 0x70C7 R14 = DE >> 14
+C 0x70D2 la direccion
+C 0x70DD los bytes
+L 0x70E1 marcador
+B 0x70E1 El marcador entero: STAGE/LIFE/GUM, la fase, el chicle, los corazones y el dinero.
+L 0x70F1 marcador_fase
+C 0x70F4 la fase + EEh: la letra del numero
+L 0x70FE marcador_dinero
+C 0x7101 C05F en cifras
+L 0x710E texto
+B 0x710E Escribe la cadena HL en la VRAM DE: FF acaba, FE salta a la linea siguiente (+400h), otro byte es
+B 0x710E una letra (p01:71B0).
+L 0x7123 texto_linea
+L 0x7131 marcador_chicle
+B 0x7131 El chicle elegido en el marcador (el tipo 18h + C043 en C164) y cuantos quedan; el chicle 0 siempre
+B 0x7131 tiene 4 (C080).
+L 0x716D cifras
+B 0x716D HL en cuatro cifras (1000, 100, 10, 1) a C06F, acabadas en FF.
+L 0x718E cifra
+L 0x71B0 letra
+B 0x71B0 La letra C (32 bytes: 8 lineas de 4, del banco 12 desde A000) a la VRAM DE.
+L 0x71E5 marcador_textos
+B 0x71E5 Los tres textos del marcador (p01:728D, 7299, 729D).
+L 0x7201 corazones
+B 0x7201 Los corazones de las vidas (C07F) en 041Ch.
+L 0x721A borra_corazon
+B 0x721A Borra el corazon de la vida C07F (4 bytes x 8 lineas a 0).
+C 0x6007 (C038)
+C 0x600A (C039)
+C 0x600D (C04D)
+C 0x6010 IY = Lupin
+C 0x601C BC = 0?
+C 0x601E si: nada
+C 0x6025 (C039)
+C 0x602A (C038)
+C 0x602F (C005: cuantas quedan)
+C 0x6035 (Y = E0)
+C 0x6045 + 1
+C 0x6046 (C039)
+C 0x604C una menos
+C 0x604D la siguiente
+C 0x6053 C0A5 aun corre
+C 0x6054 espera
+C 0x6056 (C04D = 0)
+C 0x6059 (C055 = 0)
+C 0x6062 x 4
+C 0x6064 C = x 4
+C 0x6066 x 12
+C 0x606B (IY+0)
+C 0x606F el patron: x 4 + 18h
+C 0x6071 (IY+2)
+C 0x6078 (C0A5 = 18)
+C 0x607B pares: por la izquierda
+C 0x607F (IY+3 = 3)
+C 0x6084 (IY+1 = 10h)
+C 0x6087 la siguiente
+C 0x608C (IY+3 = 7)
+C 0x6091 (IY+1 = E0h)
+C 0x6094 la siguiente
+C 0x609A (p00:57A3)
+C 0x609D dentro
+C 0x60A6 (p00:4A74)
+C 0x60A9 nada
+C 0x60B3 sin acarreo
+C 0x60B8 C0A7 = 0?
+C 0x60BA no: nada
+C 0x60BB la puerta en C120
+C 0x60C2 (FF)
+C 0x60C4 ya esta: mira si llega Lupin
+C 0x60C8 (otro valor: la pone)
+C 0x60CD (p00:4A74)
+C 0x60D0 nada
+C 0x60D1 (el globo: nada)
+C 0x60D6 fuera
+C 0x60DA IY+3 = FF
+C 0x60DF hecho
+C 0x60E0 sprites fuera
+C 0x60E5 (C038 = 21h)
+C 0x60EA (C039 = 2)
+C 0x60EE (C04D = 0)
+C 0x60F1 (C055 = 0)
+C 0x60F7 IY = C120
+C 0x60FB Y = 57h (dos sprites)
+C 0x6103 X = 80h
+C 0x610B los patrones 20h y 24h
+C 0x6113 IY+3 = E0: puesta, aun no abierta
+C 0x6117 a la VRAM
+C 0x611B hecho
+C 0x6122 aun no
+C 0x6123 tres sprites desde C12C
+C 0x6127 Y = AFh
+C 0x6133 la X de Lupin
+C 0x613F los patrones 2Ch, 30h, 34h
+C 0x614B C120: 12 bytes de p01:61ED
+C 0x6156 el banco 14
+C 0x615B el dibujo 76h: su palabra de A000...
+C 0x6163 ...a los patrones desde 7900h (6 patrones)
+C 0x6169 (LDIRVM)
+C 0x616E ...y sus colores (A138) a 7500h
+C 0x6177 (60h bytes)
+C 0x617D a la VRAM
+C 0x6182 (C0A7 = 4)
+C 0x6185 espera
+C 0x6189 4 cuadros
+C 0x618B otra vez, con los patrones 20h, 24h, 28h
+C 0x619B la X de Lupin
+C 0x61B3 C12C: los 12 bytes de p01:61ED
+C 0x61BE a la VRAM
+C 0x61C3 (C0A7 = 1)
+C 0x61C6 espera un cuadro
+C 0x61CD (C038 = 0)
+C 0x61D0 IY = Lupin
+C 0x61D7 Y - 8: sube
+C 0x61DC hasta salir por arriba (acarreo)
+C 0x61E0 sus sprites
+C 0x61E3 a la VRAM
+C 0x61EB otra vez
+C 0x61FB (C036 = 7)
+C 0x6200 (C034 = 1)
+C 0x6204 C051, C013, C039, C04D, C055, C05E = 0
+C 0x6218 (C038)
+C 0x621B sus patrones
+C 0x6221 a C100
+C 0x6227 16 bytes
+C 0x622B (C038 = 5)
+C 0x6230 (C039 = 10)
+C 0x6233 sus patrones
+C 0x6238 el banco 3
+C 0x623D (A006)
+C 0x6246 (C0A7)
+C 0x624A los sprites a la VRAM
+C 0x6250 la direccion del mando
+C 0x6253 (C04D)
+C 0x6256 Lupin
+C 0x6259 la bala (C114)
+C 0x625C las cuatro cosas (C120)
+C 0x625F el sprite de C140
+C 0x6266 C0A7 = 0?
+C 0x6268 no: otra vuelta
+C 0x626D (C036)
+C 0x6273 (C034)
+C 0x6276 donde estaba
+C 0x627A (C100)
+C 0x627F C038, C039, C04D = 0
+C 0x6288 hecho
+C 0x628B (C038 = 1Dh)
+C 0x628E IY = Lupin
+C 0x6292 su contador (IY+3)
+C 0x6296 de 0 a 6Fh
+C 0x629B (IY+3)
+C 0x62A1 el balanceo de p01:6474
+C 0x62A6 Y + eso
+C 0x62AC (IY+17h)
+C 0x62AF cada 16
+C 0x62B1 a C338
+C 0x62B4 sus sprites
+C 0x62B7 C110 fuera
+C 0x62BB hecho
+C 0x62BE (C038 = 1Dh)
+C 0x62C1 la bala
+C 0x62C8 (Y = E0)
+C 0x62CA no hay: mira el boton
+C 0x62CC su contador
+C 0x62D3 FF: acabado
+C 0x62D5 no
+C 0x62D8 (IY+3 = 0)
+C 0x62DB C04D, C039, C055 = 0
+C 0x62E4 sus patrones
+C 0x62E7 X + 8
+C 0x62EF hasta F0h
+C 0x62F3 fuera
+C 0x62FB hecho
+C 0x62FC el boton de antes
+C 0x6300 el de ahora: B
+C 0x6305 (C032)
+C 0x6308 no pulsado
+C 0x6309 el mismo de antes: no dispara
+C 0x630C (C050 = 0)
+C 0x630F X = 28h
+C 0x6313 Y = la de Lupin + 4
+C 0x631B el patron 14h
+C 0x631F 12 cuadros
+C 0x6324 (C039 = 0)
+C 0x6328 (C04D = 1)
+C 0x632B sus patrones
+C 0x6335 el sonido 0Fh
+C 0x6338 los sprites de Lupin
+C 0x633C la Y de Lupin a los siguientes
+C 0x6348 + 16
+C 0x634D la X de Lupin
+C 0x6356 + 16
+C 0x635E el patron 10h
+C 0x6362 hecho
+C 0x6363 el sprite de C140
+C 0x6367 la Y de Lupin + 20h
+C 0x6372 la X de Lupin
+C 0x637B los patrones 40h y 44h
+C 0x6383 hecho
+C 0x6384 las cuatro cosas desde C120
+C 0x638A (C039 = 2)
+C 0x638F (C038 = 4)
+C 0x6394 (C005)
+C 0x6397 su Y
+C 0x639A (E0)
+C 0x639C no esta: sale
+C 0x639E su contador
+C 0x63A2 hasta 25h
+C 0x63A6 (IY+3)
+C 0x63AC la onda de p01:64E4
+C 0x63B1 Y + eso
+C 0x63B4 hasta BFh
+C 0x63B8 abajo: fuera
+C 0x63BA (Y)
+C 0x63C0 X - 2 (los dos sprites)
+C 0x63CC le da la bala?
+C 0x63CF (C038 = 4)
+C 0x63D4 (C04D = 1)
+C 0x63D9 la animacion
+C 0x63DC la siguiente (8 bytes)
+C 0x63E1 C039 + 2
+C 0x63E9 una menos
+C 0x63ED la siguiente
+C 0x63EF hecho
+C 0x63F0 la Y de salida: cual x 32 + 27h
+C 0x63FA (Y)
+C 0x6400 X = F0h
+C 0x6408 los patrones 20h y 24h
+C 0x6410 (IY+3 = 0)
+C 0x6414 a animar
+C 0x6416 la bala
+C 0x641A caja 0808h
+C 0x641D dos sprites
+C 0x6422 (C004)
+C 0x6425 la cosa
+C 0x6428 (E0)
+C 0x642A fuera: la siguiente
+C 0x642C la bala
+C 0x642F (E0)
+C 0x6431 fuera
+C 0x6433 en X? (p00:5D3E)
+C 0x6437 no
+C 0x6439 en Y? (p00:5D5D)
+C 0x643D le da
+C 0x643F el siguiente sprite de la cosa
+C 0x6447 el otro
+C 0x6448 sigue
+C 0x644A nada
+C 0x644B la cosa fuera...
+C 0x6453 ...y la bala
+C 0x6456 una unidad de dinero
+C 0x645E el sonido 1Fh
+C 0x6463 hecho
+C 0x650C (C036 = 8)
+C 0x6511 (C034 = 1)
+C 0x6515 C051, C013, C039, C04D, C055, C05E = 0
+C 0x6529 (C038 = 1Eh)
+C 0x652C sus patrones
+C 0x6532 a C100
+C 0x6535 24 bytes
+C 0x653A los patrones de los sprites (p01:6774)
+C 0x653F el banco 3
+C 0x6544 (A006)
+C 0x6547 monta la habitacion
+C 0x654D (C0A7)
+C 0x6553 la postura 3
+C 0x6556 a la VRAM
+C 0x6559 el mando
+C 0x655C la direccion
+C 0x655F (C04D)
+C 0x6562 Lupin
+C 0x6565 las cosas
+C 0x6568 C0A7 = 0?
+C 0x656E no: otra vuelta
+C 0x6570 la fase y la habitacion de antes
+C 0x657C donde estaba
+C 0x6584 C038, C039, C04D = 0
+C 0x658E hecho
+C 0x658F IY = Lupin
+C 0x6593 (C038 = 1Eh)
+C 0x6599 (C039 = 0)
+C 0x659C la direccion
+C 0x65A0 0: nada
+C 0x65A2 C = la direccion
+C 0x65A8 la misma: nada
+C 0x65AB cambia la direccion (los bits bajos)
+C 0x65B4 el lado...
+C 0x65B8 ...a C04D
+C 0x65BB sus patrones
+C 0x65BE dando un golpe (bits altos)?
+C 0x65C3 si
+C 0x65C5 el boton de antes
+C 0x65C9 B
+C 0x65CE (C032)
+C 0x65D1 sin pulsar
+C 0x65D3 el mismo de antes
+C 0x65D6 el golpe: 30h
+C 0x65DE hacia que lado
+C 0x65E2 izquierda
+C 0x65E4 derecha: X + 16
+C 0x65E9 (IY+19h)
+C 0x65EE izquierda: X - 16
+C 0x65F6 la Y
+C 0x65F9 (IY+18h)
+C 0x65FC los patrones 1Ah, 1Eh
+C 0x6604 el golpe: 10h menos
+C 0x6609 (IY+3)
+C 0x660E acabado
+C 0x6610 el lado
+C 0x6618 (C04D)
+C 0x661C el cuadro
+C 0x6620 (C055)
+C 0x6625 (C038 = 1Eh)
+C 0x6628 sus patrones
+C 0x662B hecho
+C 0x662C el golpe fuera
+C 0x6634 hecho
+C 0x6635 las cosas desde C120
+C 0x663B (C039 = 2)
+C 0x6640 (C038 = 1)
+C 0x6643 cuatro
+C 0x6645 (C005)
+C 0x6648 C05E + 1
+C 0x664F su Y
+C 0x6652 (E0)
+C 0x6654 no esta: sale
+C 0x6656 cae
+C 0x6659 sus sprites
+C 0x665C la animacion
+C 0x665F la toca el golpe?
+C 0x6662 la siguiente (8 bytes)
+C 0x6667 C039 + 2
+C 0x6672 una menos
+C 0x6673 la siguiente
+C 0x6675 hecho
+C 0x6676 Y + 1
+C 0x6680 hasta D0h
+C 0x6683 abajo: fuera
+C 0x668B hecho
+C 0x668C espera (C0AD)
+C 0x6690 aun no
+C 0x6692 cual
+C 0x6697 par: desde la derecha
+C 0x6699 impar: direccion 7, X = 64h
+C 0x66A5 a poner
+C 0x66A7 direccion 3, X = 8Ch
+C 0x66B3 Y = 17h
+C 0x66BB los patrones 20h
+C 0x66C3 16 cuadros hasta la siguiente
+C 0x66C8 hecho
+C 0x66C9 el golpe de Lupin
+C 0x66CF no golpea
+C 0x66D1 su lado
+C 0x66D4 el de la cosa
+C 0x66D9 distinto: nada
+C 0x66DB IX = Lupin
+C 0x66DF las cajas
+C 0x66E5 en Y?
+C 0x66E9 no
+C 0x66EA la cosa fuera
+C 0x66F7 el sonido 1Fh
+C 0x6702 C05F
+C 0x6706 + HL
+C 0x670D cabe
+C 0x6713 (16 bits)
+C 0x6720 C061
+C 0x6729 (16 bits)
+C 0x672B cabe
+C 0x6737 + 1
+C 0x6738 hasta 8
+C 0x673C (C07F)
+C 0x6745 el banco 3
+C 0x674D (DE)
+C 0x674E (C061)
+C 0x6755 C063
+C 0x6759 + C065
+C 0x675E (16 bits)
+C 0x6760 cabe
+C 0x6768 (C063)
+C 0x676E hecho
+C 0x676F (C063)
+C 0x6773 hecho
+C 0x6774 el hueco 2...
+C 0x677A ...el tipo 1...
+C 0x677E ...direccion 0, cuadro 0
+C 0x6784 cuatro veces
+C 0x6787 sus patrones
+C 0x678D el hueco siguiente (de 2 en 2)
+C 0x6793 una menos
+C 0x6796 hecho
+C 0x67B5 (C007)
+C 0x67BB (C008)
+C 0x67C0 el banco 3
+C 0x67CF las fichas caen (p01:68C8)
+C 0x67D9 (A006)
+C 0x67E1 el banco 3
+C 0x67F5 C0A5 = 0?
+C 0x67F7 si: se para
+C 0x67FC el boton B
+C 0x67FF no: espera
+C 0x6804 C05C impar?
+C 0x6806 si: el otro
+C 0x6808 el juego de premio 1
+C 0x680B a volver
+C 0x680D el juego de premio 2
+C 0x6813 (C036)
+C 0x6819 (C034)
+C 0x681C su musica
+C 0x6823 (C100)
+C 0x6827 (C07D)
+C 0x682B monta la habitacion
+C 0x682E hecho
+C 0x682F C07D...
+C 0x6833 ...a C180
+C 0x6837 hecho
+C 0x6847 5400h bytes
+C 0x684A el byte AAh
+C 0x6851 (C036)
+C 0x6854 la paleta
+C 0x6857 hecho
+C 0x685D el dibujo 21h del banco 9...
+C 0x6865 ...a los patrones (7800h, 300h bytes)
+C 0x686E sus colores...
+C 0x6876 ...a 7400h (180h bytes)
+C 0x687F IY = Lupin
+C 0x6883 Y = 4Fh
+C 0x6887 X = 60h
+C 0x688B el patron 0
+C 0x6891 (C038 = 18h)
+C 0x6894 sus sprites
+C 0x6897 el dibujo 22h...
+C 0x689F ...a 7B00h
+C 0x68A8 sus colores...
+C 0x68B0 ...a 7580h
+C 0x68B9 C160: 32 bytes de p01:6A1F
+C 0x68C4 a la VRAM
+C 0x68C7 hecho
+C 0x68C8 28 pasos
+C 0x68CA (C003)
+C 0x68CD la mitad...
+C 0x68D1 ...16 - eso de espera
+C 0x68D5 IY = Lupin
+C 0x68D9 baja 2 (p01:6954)
+C 0x68DE 24 veces
+C 0x68E1 a la VRAM
+C 0x68E4 espera (C0A5)
+C 0x68E8 aun no
+C 0x68EA un paso menos
+C 0x68EE el siguiente
+C 0x68F0 hecho
+C 0x68F3 (C0A5 = 2)
+C 0x68FA C05C + 1
+C 0x6901 de las 4 direcciones
+C 0x6903 se mueve
+C 0x690A sus sprites
+C 0x690D a la VRAM
+C 0x6910 el mando
+C 0x6914 el boton A
+C 0x6916 pulsado: se para
+C 0x6917 espera (C0A5)
+C 0x691B acabado: otra vuelta
+C 0x691D espera
+C 0x6922 la rutina de esa direccion
+C 0x6925 24 sprites
+C 0x6927 a ella
+C 0x6930 (0: X - 4)
+C 0x693E (1: Y - 2)
+C 0x6946 (2: X + 4)
+C 0x6954 (3: Y + 2)
+C 0x695A el siguiente sprite
+C 0x6963 los 24
+C 0x6964 otra vez la misma
+C 0x6967 el banco 3
+C 0x696C el sonido 0Ah
+C 0x6A3F IY = el tesoro
+C 0x6A48 ya empezado
+C 0x6A4A el primero (IY+3 = 0)
+C 0x6A4E la fase
+C 0x6A5A la habitacion
+C 0x6A5E IX = su lista
+C 0x6A62 (C039)
+C 0x6A6A (Y = E0)
+C 0x6A70 IX = Lupin
+C 0x6A7A IX = la lista
+C 0x6A7C nada: cae
+C 0x6A7E el globo: nada
+C 0x6A83 hecho
+C 0x6A88 C0A5 = 0?
+C 0x6A8A si: fuera
+C 0x6A8F (p00:4755)
+C 0x6A92 justo encima: quieto
+C 0x6A97 (los dos sprites)
+C 0x6A9F hecho
+C 0x6AA4 (el segundo sprite)
+C 0x6AA8 el siguiente de la lista
+C 0x6AAB hecho
+C 0x6AAF (IX-1: cuantos tiene la lista)
+C 0x6AB2 todos: nada
+C 0x6AB4 x 4
+C 0x6AB8 IX = su ficha
+C 0x6ABD no
+C 0x6AC1 hecho
+C 0x6AC5 (C035)
+C 0x6ACA el banco 3
+C 0x6ACF (A006)
+C 0x6AD6 (el segundo sprite)
+C 0x6ADD x 4
+C 0x6AE2 IX = su ficha
+C 0x6AE4 el siguiente
+C 0x6AEA - 1Fh
+C 0x6AEC la tabla de los valores
+C 0x6AEF HL = lo que vale
+C 0x6AF5 hecho
+C 0x6AF6 la habitacion...
+C 0x6AFA ...contra la ultima vaciada (C0DE)
+C 0x6B03 10h o mas: por la Y
+C 0x6B0F C = la columna x 16
+C 0x6B13 Lupin antes: no
+C 0x6B16 + 8
+C 0x6B19 pasada: no
+C 0x6B1D NZ
+C 0x6B20 x 16
+C 0x6B29 la Y de Lupin
+C 0x6B2D antes: no
+C 0x6B32 dentro: si
+C 0x6B35 Z
+C 0x6B39 (IY+0)
+C 0x6B3C (IY+4)
+C 0x6B40 (C04D = 0)
+C 0x6B43 (C055 = 0)
+C 0x6B46 X
+C 0x6B49 (IY+1)
+C 0x6B52 (C038)
+C 0x6B63 (C0A5)
+C 0x6B67 hecho
+C 0x6B78 IY = C17C
+C 0x6B7F (Y = E0)
+C 0x6B81 no hay
+C 0x6B86 C0A7 = 0?
+C 0x6B88 si: fuera
+C 0x6B8D caja 0F0Fh
+C 0x6B90 nada
+C 0x6B91 el globo: nada
+C 0x6B94 el banco 3
+C 0x6B99 (A006)
+C 0x6BA0 (X = E0)
+C 0x6BAD los que tiene
+C 0x6BB1 ya 4: nada
+C 0x6BB2 uno mas
+C 0x6BB6 hecho
+C 0x6BB7 fuera
+C 0x6BBB hecho
+C 0x6BBE (A = 0)
+C 0x6BC8 (ret c)
+C 0x6BCD (ret nc)
+C 0x6BD1 hecho
+C 0x6BE8 la direccion del mando
+C 0x6BEB 2 puntos
+C 0x6BEE la posicion nueva, sin mirar nada
+C 0x6BF1 (Y)
+C 0x6BF4 (X)
+C 0x6BF7 sus sprites
+C 0x6BFA hecho
+C 0x6D00 guarda IX y el principio
+C 0x6D04 el siguiente
+C 0x6D07 80h o mas
+C 0x6D09 tal cual
+C 0x6D0B el siguiente
+C 0x6D0F (FF)
+C 0x6D13 (bit 6)
+C 0x6D18 el byte...
+C 0x6D1A ...C veces
+C 0x6D1D tras el byte
+C 0x6D1E el siguiente
+C 0x6D20 C = cuantas veces
+C 0x6D23 el principio de la tira
+C 0x6D2B FF: fin de la tira
+C 0x6D2D copia
+C 0x6D31 sigue
+C 0x6D34 otra vez
+C 0x6D3A el siguiente
+C 0x6D3C BC = el principio
+C 0x6D46 hecho
+C 0x6D49 + 1
+C 0x6D4B A = el byte siguiente
+C 0x6D4C hecho
+C 0x6D50 X / 8
+C 0x6D56 (Y + 1) & F8h
+C 0x6D5A (16 bits)
+C 0x6D64 en C600
+C 0x6D67 + la fila
+C 0x6D6B + la columna
+C 0x6D6D hecho
+C 0x6D70 el tipo
+C 0x6D74 (16 bits)
+C 0x6D79 la tabla de bancos
+C 0x6D84 la palabra del tipo
+C 0x6D8A (0-7)
+C 0x6D8C la de la direccion
+C 0x6D92 B = el cuadro
+C 0x6D94 n...
+C 0x6D96 ...+ 1
+C 0x6D9D quedan cuadros por saltar?
+C 0x6D9E no: este
+C 0x6DA0 + el tamano
+C 0x6DA1 uno menos
+C 0x6DA5 IX = el cuadro
+C 0x6DAD hecho
+C 0x6DDE la tabla del banco
+C 0x6DE1 n | espejo
+C 0x6DE4 espejo?
+C 0x6DE8 n
+C 0x6DED (C08B)
+C 0x6DF3 el hueco
+C 0x6DF9 su palabra
+C 0x6DFC (C07B)
+C 0x6E02 la tabla
+C 0x6E08 la VRAM
+C 0x6E0C 32 bytes
+C 0x6E12 la VRAM + 32
+C 0x6E1C el siguiente numero
+C 0x6E21 uno menos
+C 0x6E25 el siguiente
+C 0x6E2A hecho
+C 0x6E2B el hueco
+C 0x6E2E la tabla de los colores de los huecos
+C 0x6E34 (C07B)
+C 0x6E37 n
+C 0x6E3C (C003)
+C 0x6E3F el numero
+C 0x6E48 la VRAM
+C 0x6E4C 16 bytes
+C 0x6E52 la VRAM + 16
+C 0x6E5C el siguiente
+C 0x6E61 uno menos
+C 0x6E65 el siguiente
+C 0x6E68 hecho
+C 0x6E69 el tipo
+C 0x6E6C la tabla de las posiciones
+C 0x6E73 los pares
+C 0x6E77 guarda IY
+C 0x6E80 dX
+C 0x6E85 (IY+5)
+C 0x6E88 el patron...
+C 0x6E8D (IY+6)
+C 0x6E90 el par siguiente
+C 0x6E91 el sprite siguiente
+C 0x6E99 los b
+C 0x6E9D hecho
+C 0x6F4F los 32 sprites desde C100
+C 0x6F52 a la tabla de atributos
+C 0x6F55 128 bytes
+C 0x6F5C (C058)
+C 0x6F5F hecho
+C 0x6F60 C044 = 0: nada aun
+C 0x6F65 la fase 7 con C0E0: los pies
+C 0x6F71 su palabra
+C 0x6F74 E = las filas
+C 0x6F78 (C003)
+C 0x6F7B guarda X/Y
+C 0x6F84 Y + 7
+C 0x6F86 la loseta
+C 0x6F89 pared?
+C 0x6F8E Y + 8
+C 0x6F90 la loseta
+C 0x6F93 pared?
+C 0x6F96 una fila menos
+C 0x6F97 la siguiente
+C 0x6F99 E otra vez
+C 0x6F9A X/Y otra vez
+C 0x6F9D X + 15
+C 0x6F9F la columna...
+C 0x6FA2 ...siguiente
+C 0x6FA3 la otra
+C 0x6FA8 Z si choca
+C 0x6FAB hecho
+C 0x6FAC Y + 31: los pies
+C 0x6FB1 la loseta
+C 0x6FB4 pared?
+C 0x6FB8 X + 8
+C 0x6FBD la loseta
+C 0x6FC0 pared?
+C 0x6FC7 Z si choca
+C 0x6FCA choca: mira si es arriba
+C 0x6FCC hecho
+C 0x6FCE 27h
+C 0x6FD1 mas abajo: nada
+C 0x6FD5 (C013 = 5)
+C 0x6FD9 hecho (Z)
+C 0x7028 su palabra
+C 0x702B B = la ultima
+C 0x702C C = la primera
+C 0x702F (0)
+C 0x7033 (1)
+C 0x7035 (menor)
+C 0x7038 (mayor o igual)
+C 0x703A C = 0: libre
+C 0x703C C044 |= C
+C 0x7044 hecho
+C 0x7065 IY + 16
+C 0x7067 16 bytes
+C 0x706A el byte del reves...
+C 0x706D ...a IY
+C 0x7074 los 16
+C 0x707B la primera vez: D <> 0...
+C 0x707C ...D = FF, otros 16...
+C 0x7080 ...desde el principio
+C 0x7088 hecho
+C 0x7089 8 bits
+C 0x708B el byte
+C 0x708E el de la derecha...
+C 0x708F ...a la izquierda de B
+C 0x7092 los 8
+C 0x7094 hecho
+C 0x7097 el nibble bajo
+C 0x709A el alto
+C 0x70A3 hecho
+C 0x70AC x 2
+C 0x70B0 (con el acarreo)
+C 0x70B2 HL + A x 2
+C 0x70B3 la palabra
+C 0x70B6 a HL
+C 0x70B8 hecho
+C 0x70B9 B = cuantos (hasta 256)
+C 0x70C0 sin interrupciones
+C 0x70C1 el valor...
+C 0x70C5 ...al registro 45 (80h + 2Dh)
+C 0x70CA los dos bits altos de la direccion
+C 0x70CE ...al registro 14
+C 0x70D5 los 6 de arriba...
+C 0x70D8 ...+ 40h: escribir
+C 0x70DC el puerto de datos
+C 0x70DF ya se puede
+C 0x70E0 hecho
+C 0x70E1 STAGE, LIFE, GUM y $
+C 0x70E4 la fase
+C 0x70E7 el chicle
+C 0x70EA los corazones
+C 0x70ED el dinero
+C 0x70F0 hecho
+C 0x70F1 en 0020h
+C 0x70FA la letra
+C 0x70FD hecho
+C 0x70FE el dinero
+C 0x7104 en 0460h
+C 0x7107 las cifras
+C 0x710D hecho
+C 0x710E la VRAM del principio de la linea
+C 0x7112 el byte
+C 0x7116 FF: hecho
+C 0x7118 FE: linea siguiente
+C 0x711A la letra
+C 0x711D la siguiente columna (4 bytes)
+C 0x7121 el siguiente
+C 0x7124 el principio de la linea...
+C 0x712A ...+ 400h (8 lineas)
+C 0x712F sigue
+C 0x7133 el chicle 0: siempre 4
+C 0x7138 su sprite en C164
+C 0x713C Y = FFh (la primera linea)
+C 0x7140 X = 98h
+C 0x7144 el patron 64h
+C 0x7148 el chicle
+C 0x714C el tipo 18h + chicle
+C 0x7153 los que quedan...
+C 0x7158 ...el cuadro: el globo de ese tamano
+C 0x715C (C04D = 0)
+C 0x7161 el hueco 13h
+C 0x7164 sus patrones
+C 0x7167 a la VRAM
+C 0x716C hecho
+C 0x716D a C06F
+C 0x7171 los millares
+C 0x7177 las centenas
+C 0x717D las decenas
+C 0x7183 las unidades
+C 0x7189 FF al final
+C 0x718D hecho
+C 0x718E A = 0
+C 0x718F cuantas veces cabe BC
+C 0x7194 una de mas
+C 0x7195 repone
+C 0x7197 la letra de esa cifra (p01:71A6)
+C 0x71A0 a la cadena
+C 0x71A5 hecho
+C 0x71B3 32 bytes por letra
+C 0x71B5 BC = C x 32
+C 0x71B8 el banco 12
+C 0x71BD desde A000
+C 0x71C1 8 lineas
+C 0x71C3 (C005)
+C 0x71C8 4 bytes...
+C 0x71CB ...a la VRAM (LDIRVM)
+C 0x71D0 la linea siguiente de la letra
+C 0x71D5 la de la VRAM (+80h)
+C 0x71DD una menos
+C 0x71DE la siguiente
+C 0x71E4 hecho
+C 0x71E5 STAGE...
+C 0x71E8 ...en 0008h
+C 0x71EE LIFE...
+C 0x71F1 ...en 0440h
+C 0x71F7 $...
+C 0x71FA ...en 0458h
+C 0x7200 hecho
+C 0x7201 en 041Ch
+C 0x7204 cuantas vidas
+C 0x7207 (C003)
+C 0x720A la letra FCh: el corazon
+C 0x720F la siguiente (4 bytes)
+C 0x7216 una menos
+C 0x7217 la siguiente
+C 0x7219 hecho
+C 0x721A en 041Ch...
+C 0x721D ...+ vida x 4
+C 0x7226 8 lineas
+C 0x722B 0...
+C 0x722C ...4 bytes (BIGFIL)
+C 0x7234 la linea siguiente (+80h)
+C 0x723B una menos
+C 0x723C la siguiente
+C 0x723E hecho
+C 0x6976 Y = E0: los 24 sprites fuera
+C 0x697B los 24
+C 0x697D el numero al azar (C05C)...
+C 0x6980 ...de 0 a 23h
+C 0x6986 (C05C)
+C 0x6989 la tabla de p01:69BF
+C 0x698C la palabra: las fichas que salen
+C 0x6990 desde C160
+C 0x6994 dos filas
+C 0x6996 (C003)
+C 0x6999 la ficha (D)...
+C 0x699A ...x 4
+C 0x699C en p01:6A07
+C 0x69A3 4 sprites
+C 0x69A5 el patron
+C 0x69A7 a su sprite
+C 0x69AA el siguiente sprite
+C 0x69B2 los 4
+C 0x69B4 la otra ficha
+C 0x69B8 una fila menos
+C 0x69B9 la siguiente
+C 0x69BB a la VRAM
+# --- fin de las notas por tandas ---
+
+# ---- zonas de datos: las escribe tools/zonas.py, no tocar a mano ----
+D 0x6000 0x6002 ld_bc_partido_fin  Los dos ceros del `ld bc,0` de p00:5FFF
+D 0x61ed 0x61f9 escena_coches  Doce bytes que p01:614E y p01:61B3 copian a C120 / C12C (tres sprites)
+D 0x6464 0x6474 premio1_lupin  Los 16 bytes de los sprites del juego de premio 1 (p01:621E)
+D 0x6474 0x64e4 premio1_balanceo  Lo que sube y baja Lupin en el juego de premio 1 (p01:62A1, 70h pasos)
+D 0x64e4 0x650a premio1_onda  La onda de las cosas del juego de premio 1 (p01:63AC, 25h pasos)
+D 0x6797 0x67af premio2_lupin  Los 24 bytes de los sprites del juego de premio 2 (p01:652F)
+D 0x6838 0x6844 copia_sin_uso  `ld hl,0C180h / ld de,0C100h / ld bc,80h / ldir / ret`: los sprites desde una copia; sin referencia: ningun operando del codigo apunta aqui y el trazado no tiene puntos ciegos, asi que ningun camino llega
+D 0x6928 0x6930 mueve4_rutinas  Las 4 direcciones de p01:691F
+D 0x69bf 0x6a07 ruleta_fichas  Las 36 parejas de fichas de la ruleta (p01:6989, C05C de 0 a 23h)
+D 0x6a07 0x6a1f ruleta_patrones  Los 4 patrones de cada ficha (p01:699C)
+D 0x6a1f 0x6a3f ruleta_sprites  32 bytes que p01:68BC copia a C160
+D 0x6b68 0x6b78 tesoro_valor  Lo que vale cada tesoro, tipos 1Fh-26h (p01:6AEC): 30, 25, 20, 15, 15, 10, 3, 5
+D 0x6bd2 0x6be8 pruebas_sin_uso  `call 650Ah / ret`, `call 61F9h / ret`, `call 67AFh / ret` y un trozo de cuenta: entradas directas a los dos juegos de premio y a la ruleta, restos de pruebas; sin referencia: ningun operando del codigo apunta aqui y el trazado no tiene puntos ciegos, asi que ningun camino llega
+D 0x6bfb 0x6d00 relleno_6D00  Ceros hasta 6D00h (el descompresor empieza alli)
+D 0x6db0 0x6ddc sprite_banco  El banco de los dibujos de cada tipo de sprite (p01:6D76)
+D 0x6e9e 0x6ee0 sprite_posiciones  Las 33 palabras de las posiciones de los sprites de cada tipo (p01:6E6C)
+D 0x6ee0 0x6f4f sprite_posiciones_listas  b y b pares (dY, dX) de cada tipo (p01:6E72)
+D 0x6fda 0x7020 choque_filas  Las filas que mira p01:6F60 de cada tipo (el primer byte; el segundo no se lee)
+D 0x7045 0x7059 tramo_libre  Las losetas que no son pared de cada fase: la primera y la ultima + 1 (p01:7022)
+D 0x70a4 0x70ab resto_70A4  `srl a` tres veces y `ret`: A / 8; sin referencia: ningun operando del codigo apunta aqui y el trazado no tiene puntos ciegos, asi que ningun camino llega
+D 0x71a6 0x71b0 cifras  Las letras de las cifras 0-9 (p01:7197): F7, EE-F6
+D 0x723f 0x728d fundido_sin_uso  Un fundido a negro: copia la paleta de la fase a C0BD y la oscurece en 7 pasos de 5 cuadros (p00:4367 la pone); sin referencia: ningun operando del codigo apunta aqui y el trazado no tiene puntos ciegos, asi que ningun camino llega
+D 0x728d 0x7299 texto_stage  STAGE- (FE) LIFE: letras del banco 12 (p01:71E5)
+D 0x7299 0x729d texto_gum  GUM (p01:71EE)
+D 0x729d 0x72a7 texto_dinero  S-000000: el dinero del marcador (p01:71F7)
+D 0x72a7 0x7400 relleno_7400  Ceros hasta 7400h, donde empiezan las tablas de los sprites
+D 0x7400 0x7454 sprite_tipos  Las 42 palabras de los tipos de sprite: su tabla de direcciones (p01:6D84)
+D 0x7454 0x74dc sprite_direcciones  Las tablas de direcciones de cada tipo: la lista de cuadros de cada direccion (p01:6D8C)
+D 0x74dc 0x7710 sprite_cuadros  Los cuadros de cada direccion: n (+80h espejo) y n numeros de dibujo, todos del mismo tamano en cada lista (p01:6D93)
+D 0x7710 0x7744 hueco_patrones  La VRAM de los patrones de cada hueco de sprite (p01:6DF6)
+D 0x7744 0x7778 hueco_colores  La VRAM de los colores de cada hueco (p01:6E2E)
+D 0x7778 0x778c paletas  Las palabras de las paletas de las 10 fases (p00:4361)
+D 0x778c 0x78b8 paletas_datos  Las 10 paletas: 15 colores de 2 bytes (RB, 0G) (p00:4375)
+D 0x78b8 0x78e0 fases  Las 10 fases: banco del mapa, juego de losetas, base de las habitaciones, 0 (p00:4318)
+D 0x78e0 0x7a20 espejo_dibujos  Las 160 direcciones de RAM de los dibujos en espejo, D000 + 32 k (p01:6DEA)
+D 0x7a20 0x7a2e enemigos_fases  Las palabras de los enemigos de las fases 1-7 (p00:49E4)
+D 0x7a2e 0x7aa1 enemigos_fase2  Los 5 tipos de enemigo de cada habitacion de la fase 2, FF nadie (p00:49F5)
+D 0x7aa1 0x7add enemigos_fase3  Los 5 tipos de enemigo de cada habitacion de la fase 3, FF nadie (p00:49F5)
+D 0x7add 0x7b05 enemigos_fase6  Los 5 tipos de enemigo de cada habitacion de la fase 6, FF nadie (p00:49F5)
+D 0x7b05 0x7b64 enemigos_fase7  Los 5 tipos de enemigo de cada habitacion de la fase 7, FF nadie (p00:49F5)
+D 0x7b64 0x7b8c enemigos_fase1  Los 5 tipos de enemigo de cada habitacion de la fase 1, FF nadie (p00:49F5)
+D 0x7b8c 0x7bc8 enemigos_fase4  Los 5 tipos de enemigo de cada habitacion de la fase 4, FF nadie (p00:49F5)
+D 0x7bc8 0x7beb enemigos_fase5  Los 5 tipos de enemigo de cada habitacion de la fase 5, FF nadie (p00:49F5)
+D 0x7beb 0x7bf9 salida_fases  Las palabras de donde salen los enemigos, fases 1-7 (p00:5C38)
+D 0x7bf9 0x7c55 salida_fase2  Donde sale cada uno de los 4 primeros enemigos de cada habitacion de la fase 2 (p00:5C4C)
+D 0x7c55 0x7c85 salida_fase3  Donde sale cada uno de los 4 primeros enemigos de cada habitacion de la fase 3 (p00:5C4C)
+D 0x7c85 0x7ca5 salida_fase6  Donde sale cada uno de los 4 primeros enemigos de cada habitacion de la fase 6 (p00:5C4C)
+D 0x7ca5 0x7cf1 salida_fase7  Donde sale cada uno de los 4 primeros enemigos de cada habitacion de la fase 7 (p00:5C4C)
+D 0x7cf1 0x7d11 salida_fase1  Donde sale cada uno de los 4 primeros enemigos de cada habitacion de la fase 1 (p00:5C4C)
+D 0x7d11 0x7d41 salida_fase4  Donde sale cada uno de los 4 primeros enemigos de cada habitacion de la fase 4 (p00:5C4C)
+D 0x7d41 0x7d5d salida_fase5  Donde sale cada uno de los 4 primeros enemigos de cada habitacion de la fase 5 (p00:5C4C)
+D 0x7d5d 0x7d6b cuando_fases  Las palabras de cuando salen los enemigos, fases 1-7 (p00:5CB3)
+D 0x7d6b 0x7dc7 cuando_fase2  Cuando sale cada enemigo de cada habitacion de la fase 2: 3 bits de condicion y 5 de columna (p00:5CC7)
+D 0x7dc7 0x7df7 cuando_fase3  Cuando sale cada enemigo de cada habitacion de la fase 3: 3 bits de condicion y 5 de columna (p00:5CC7)
+D 0x7df7 0x7e17 cuando_fase6  Cuando sale cada enemigo de cada habitacion de la fase 6: 3 bits de condicion y 5 de columna (p00:5CC7)
+D 0x7e17 0x7e63 cuando_fase7  Cuando sale cada enemigo de cada habitacion de la fase 7: 3 bits de condicion y 5 de columna (p00:5CC7)
+D 0x7e63 0x7e83 cuando_fase1  Cuando sale cada enemigo de cada habitacion de la fase 1: 3 bits de condicion y 5 de columna (p00:5CC7)
+D 0x7e83 0x7eb3 cuando_fase4  Cuando sale cada enemigo de cada habitacion de la fase 4: 3 bits de condicion y 5 de columna (p00:5CC7)
+D 0x7eb3 0x7ecf cuando_fase5  Cuando sale cada enemigo de cada habitacion de la fase 5: 3 bits de condicion y 5 de columna (p00:5CC7)
+D 0x7ecf 0x7edd tesoros_fases  Las palabras de los tesoros de las fases 1-7 (p01:6A51)
+D 0x7edd 0x7f0d tesoros_habitaciones_7EDD  Las palabras de las listas de tesoros de cada habitacion (p01:6A5A)
+D 0x7f0d 0x7f12 tesoros_lista_7F0D  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f12 0x7f17 tesoros_lista_7F12  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f17 0x7f1c tesoros_lista_7F17  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f1c 0x7f25 tesoros_lista_7F1C  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f25 0x7f2a tesoros_lista_7F25  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f2a 0x7f33 tesoros_lista_7F2A  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f33 0x7f40 tesoros_lista_7F33  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f40 0x7f45 tesoros_lista_7F40  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f45 0x7f4a tesoros_lista_7F45  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f4a 0x7f57 tesoros_lista_7F4A  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f57 0x7f60 tesoros_lista_7F57  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f60 0x7f6d tesoros_lista_7F60  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f6d 0x7f7a tesoros_lista_7F6D  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f7a 0x7f83 tesoros_lista_7F7A  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f83 0x7f88 tesoros_lista_7F83  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f88 0x7f91 tesoros_lista_7F88  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f91 0x7f9e tesoros_lista_7F91  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7f9e 0x7fa3 tesoros_lista_7F9E  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7fa3 0x7fac tesoros_lista_7FA3  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7fac 0x7fb1 tesoros_lista_7FAC  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x7fb1 0x7fcb tesoros_habitaciones_7FB1  Las palabras de las listas de tesoros de cada habitacion (p01:6A5A)
+D 0x7fcb 0x8000 tesoros_lista_7FCB  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+# ---- fin de las zonas de tools/zonas.py ----

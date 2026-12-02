@@ -1,0 +1,8 @@
+# Notas del banco 09
+
+# ---- zonas de datos: las escribe tools/zonas.py, no tocar a mano ----
+D 0xa000 0xa138 dibujos_tabla  Las 156 palabras de los dibujos de sprite (p01:6DDE; 0 sin dibujo)
+D 0xa138 0xa270 colores_tabla  Las 156 palabras de sus colores (p01:6E42)
+D 0xa270 0xafc0 dibujos_A270  Dibujos de sprite (32 bytes) y sus colores (16 bytes por linea, modo 2) que apuntan las dos tablas (los bloques grandes de la ruleta y de p01:6123 incluidos)
+D 0xafc0 0xc000 resto_colores  Resto detras de lo ultimo del banco: colores de sprite (grupos de 16 bytes) que ninguna palabra de A138 apunta; despues FF. No lo apunta ninguna palabra ni operando del codigo
+# ---- fin de las zonas de tools/zonas.py ----

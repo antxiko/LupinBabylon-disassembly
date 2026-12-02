@@ -1,0 +1,3 @@
+# Zonas del banco 1 donde el trazador NO puede entrar: las tablas
+# de saltos (tools/cartucho_datos.py, ZONAS_TABLA).
+0x6928 0x6930   tabla de 4 palabras que salta p01:6927 (las cuatro direcciones)

@@ -1,0 +1,840 @@
+# Notas del banco 02
+
+
+
+# --- A MANO, POR TANDAS (seccion que reescribe tools/mete_notas.py desde work/notas_pNN.txt) ---
+L 0x8200 escenas
+B 0x8200 Las escenas de antes de jugar: el logotipo de Toho, la presentacion (la mujer de Babilonia y su
+B 0x8200 encargo), el titulo que sube y el menu START / CONTINUE (CONTINUE solo despues de un GAME OVER,
+B 0x8200 C0B9 <> 0). Vuelve con D = 0 (START) o 1 (CONTINUE). Sin pulsar nada en 420 cuadros, la demostracion
+B 0x8200 vuelve a empezar.
+C 0x8200 C0B2 = 0: los botones de antes
+C 0x8205 la pagina 1 de la VRAM a 0 y las tablas de sprites alli (R11 = 1)
+C 0x820C calla la musica
+C 0x8214 despues de un GAME OVER: directo al titulo
+C 0x821A el logotipo de Toho (p02:82CF)
+C 0x8220 la musica 0
+C 0x8225 pulsado B: al titulo
+C 0x8228 la presentacion (p02:8301)
+C 0x822F el titulo que sube (p02:838D)
+L 0x8235 titulo
+C 0x8235 la imagen del titulo (p02:8EE0)...
+C 0x823C ...su juego de losetas
+C 0x823F desde A000
+C 0x8246 en la VRAM 0000
+C 0x8249 el mapa en C900
+C 0x824C 24 filas
+C 0x8251 pinta (p00:47C1)
+C 0x8254 su paleta (p02:8403)
+L 0x825A menu
+C 0x825A 420 cuadros
+C 0x8260 despues de un GAME OVER: el cursor en CONTINUE
+C 0x8267 D = 0: START
+L 0x8269 menu_bucle
+C 0x826F se acabo el tiempo: otra vez desde el logotipo
+L 0x8277 menu_boton
+C 0x8278 los botones nuevos (p02:86B5)
+C 0x827D A: elegido
+C 0x8282 sin CONTINUE: no se mueve
+C 0x8288 arriba: START
+L 0x829F menu_abajo
+C 0x829F abajo: CONTINUE
+L 0x82AA en_continue
+C 0x82AA la paleta con CONTINUE encendido (p02:91C9)
+C 0x82B1 D = 1
+L 0x82B6 elegido
+C 0x82B7 parpadea 3 veces (p02:8F05)
+C 0x82C1 la VRAM y los sprites otra vez en la pagina 0
+C 0x82C9 C0B9 = 2
+L 0x82CF logotipo
+B 0x82CF TOHO CINEFILE-SOFT LIBRARY PRESENTS (p02:8E96) y la paleta que aparece (p02:8F05); A = 1 si se
+B 0x82CF pulsa B.
+C 0x82D9 180 cuadros
+L 0x82F4 pulsado
+C 0x82F4 A = 1
+L 0x82F7 escena_fase
+B 0x82F7 La escena del final de cada fase: la mujer de Babilonia (p02:8EBB) habla (las paginas de p02:90CD,
+B 0x82F7 18 cuadros cada una) y luego la parte de la fase C0B9 (p02:90E3 y 91E1).
+L 0x8301 presentacion
+B 0x8301 La presentacion: la mujer de Babilonia y su encargo (las siete Rosetas), con la paleta que va
+B 0x8301 ensenando el texto pagina a pagina.
+C 0x8301 la imagen de la mujer (p02:8EBB)
+C 0x830B los sprites fuera
+C 0x830E C0B9: 10h (GAME OVER) o mayor que 4 (el final de una fase)
+L 0x831A presenta_texto
+C 0x831A tres paginas
+C 0x831D 18 cuadros
+C 0x8320 la paleta de p02:90CD
+L 0x8330 presenta_fin
+C 0x8333 la paleta de p02:8F9D
+C 0x833E la de la escena C0B9: p02:90E3
+C 0x835C y su animacion: p02:91E1
+L 0x838D sube_titulo
+B 0x838D El titulo sube por la pantalla (R23, el desplazamiento vertical), 64 pasos.
+C 0x838D la imagen del titulo (p02:8EE0)
+C 0x839B 64 pasos
+C 0x839F el mapa de C900
+L 0x8403 paleta_titulo
+C 0x8403 el banco 12
+C 0x8408 la paleta del titulo (p02:91A5)
+C 0x8416 con CONTINUE: la de p02:91B1
+L 0x841E banco_y_palabra
+B 0x841E El banco (IX) a 0xA000 y DE = la palabra de A000 + (IX+1) (un desplazamiento en bytes).
+L 0x8439 carga_imagen
+B 0x8439 Una imagen (IX): pantalla apagada, 15 colores de paleta (p02:84C9) y el mapa de losetas
+B 0x8439 comprimido (banco y palabra, p02:841E) a C600 (p01:6D00).
+L 0x844D pinta_imagen
+B 0x844D Pinta las 24 filas del mapa de C600 con el juego de losetas desde A000 del banco (IX) en la VRAM
+B 0x844D (IX+2, IX+3), pone el R23 (IX+4) y enciende la pantalla.
+L 0x847E enciende
+L 0x8482 apaga
+L 0x8486 espera
+B 0x8486 Espera BC cuadros (C0AF); con el boton B se sale antes y A <> 0.
+L 0x84A1 paletas
+B 0x84A1 D pasos (IX: E, D): cada BC cuadros, la paleta siguiente: E = 0, 15 colores enteros (p02:84C9); si
+B 0x84A1 no, una lista de colores (p02:84EB).
+L 0x84C9 paleta15
+B 0x84C9 Los colores 1-15 desde IX (2 bytes cada uno: RB, G), con SETPLT de la SUB-ROM (EXTROM 014Dh).
+L 0x84EB paleta_lista
+B 0x84EB Una lista de colores: numero, RB, G..., hasta FF.
+L 0x850F anima_paleta
+B 0x850F Una animacion de paleta (IX: E, D, BC y HL), por p02:852D.
+L 0x852D rectangulo
+L 0x8557 copia_bloques
+L 0x8577 anima
+L 0x86B5 botones_nuevos
+B 0x86B5 Lee el mando (p00:40AA) y deja en B los botones que se acaban de pulsar (los de antes en C0B2).
+L 0x86C6 arma_bloque
+L 0x8708 baja_r23
+L 0x8730 escena_final
+B 0x8730 El final: la musica 0Dh, la imagen de p02:9869 y sus pasos (p02:875E, 8804, 8950, 8996).
+L 0x875E final_sube
+L 0x8804 final_sprites
+L 0x8852 carga_y_mapa
+L 0x88BE coloca_sprites
+L 0x8926 un_sprite
+B 0x8926 Un sprite en IY (Y = C, X = B, patron H) y sus 4 bytes a la VRAM DE.
+L 0x8950 final_letras
+L 0x8996 final_fin
+L 0x89C1 sprites_fuera
+B 0x89C1 Los atributos de los sprites (7600h, 128 bytes) a E0: fuera.
+L 0x89CD lupin_quieto
+L 0x89E0 pagina_sprites
+B 0x89E0 B <> 0: la pagina 1 de la VRAM (8000-FFFF) a 0 y R11 = 1 (las tablas de sprites alli); B = 0: R11 = 0.
+L 0x8A34 rebota
+B 0x8A34 El chicle 3: rebota por las paredes probando las direcciones C0BB y C0BC (p00:5C25 y p01:6F60);
+B 0x8A34 acarreo si se sale.
+L 0x8AF0 game_over
+B 0x8AF0 GAME OVER: la musica 0Ch, Lupin cayendo (p02:8BB5, 8BC8) y el letrero (p02:91D2), 180 cuadros.
+L 0x8BB5 lupin_cuadro
+L 0x8BC8 lupin_cae
+L 0x8BEA escribe_vram
+B 0x8BEA Escribe A en la VRAM HL con la SUB-ROM (EXTROM 0109h).
+L 0x8BF4 fase7_prepara
+B 0x8BF4 Fase 7, habitaciones 3-8: prepara lo que cambia (p02:8C81: cuantos, la VRAM, la RAM).
+L 0x8C1C fase7_cambia
+B 0x8C1C Cada 60 cuadros (C0AF) borra un tramo de 8 lineas de la VRAM (p02:8C6D) y una loseta del mapa de
+B 0x8C1C choques: el suelo que se deshace.
+L 0x8C6D borra_tramo
+L 0x8C87 laberinto_prepara
+L 0x8C92 laberinto
+B 0x8C92 El laberinto de la fase 7 (C0B1: 1 elige, 2 pinta, 3 abre): pinta tramos de la VRAM (p02:8DC3,
+B 0x8C92 8DD2 / 8DEE segun la habitacion) y los pone en el mapa de choques.
+L 0x8E12 pausa
+B 0x8E12 La pausa: espera F1 y, mientras, mira la clave de p02:8E5D (fila y mascara de cada tecla: S, E, T,
+B 0x8E12 D, M, O, D, E); CTRL vuelve al principio de la clave. Tecleada entera, C0DD xor 2: las vidas
+B 0x8E12 infinitas (p00:4493).
+C 0x8E19 el principio de la clave
+L 0x8E1D pausa_bucle
+C 0x8E1D la fila 6
+C 0x8E23 F1: se acabo la pausa
+C 0x8E29 CTRL: la clave desde el principio
+C 0x8E2E la tecla que toca: su fila...
+C 0x8E31 FF: la clave ya esta
+C 0x8E38 ...y su mascara
+C 0x8E3C no esta pulsada
+C 0x8E3E la siguiente
+C 0x8E45 FF: era la ultima...
+C 0x8E48 ...C0DD xor el byte de detras del FF (2)
+L 0x8E55 pausa_fin
+L 0x8E6F musica
+B 0x8E6F La musica B (banco 3, A006) despues de callar y esperar 2 cuadros.
+L 0x8E8B parpadeo_titulo
+C 0x8207 B = 2: con borrado
+C 0x820E el banco 3
+C 0x8211 A003: calla
+C 0x8218 (C0B9 <> 0)
+C 0x821D A: pulsado B
+C 0x8224 pulsado: al titulo
+C 0x822B pulsado
+C 0x822C al titulo
+C 0x8232 al menu
+C 0x8242 (C07B)
+C 0x824E (C003)
+C 0x8257 pantalla encendida
+C 0x825D (C0AF)
+C 0x8264 al CONTINUE
+C 0x826D con CONTINUE: el tiempo no cuenta
+C 0x8274 (C0AF = 0)
+C 0x827C los nuevos
+C 0x8286 sin CONTINUE
+C 0x8289 C = la direccion
+C 0x828B no es arriba
+C 0x828D ya en START?
+C 0x8290 si: nada
+C 0x8293 la paleta con START encendido (p02:91C0)
+C 0x829A D = 0
+C 0x82A1 no es abajo
+C 0x82A5 ya en CONTINUE?
+C 0x82A7 si: nada
+C 0x82BB 3 pasos
+C 0x82BE la paleta que parpadea
+C 0x82C3 B = 0: sin borrar, R11 = 0
+C 0x82C8 D: START o CONTINUE
+C 0x82CE hecho
+C 0x82D3 la imagen
+C 0x82D6 pintada
+C 0x82DC espera 180 cuadros o B
+C 0x82E0 B: salta
+C 0x82E3 la paleta que aparece
+C 0x82E7 3 pasos
+C 0x82EE B: salta
+C 0x82F1 A = 0
+C 0x82F7 3 pasos de p02:9035
+C 0x8305 la imagen
+C 0x8308 pintada
+C 0x8311 (10h)
+C 0x8313 GAME OVER: el texto
+C 0x8317 4 o mas: el final de la fase
+C 0x8324 la pagina siguiente del texto
+C 0x8329 B: salta
+C 0x832D las tres
+C 0x8337 (p02:8F9D)
+C 0x833B B: salta
+C 0x8341 C0B9 x 2...
+C 0x8348 ...la palabra de p02:90E3
+C 0x8353 su paleta
+C 0x8356 C0B9 x 2...
+C 0x8360 ...la palabra de p02:91E1
+C 0x836B su animacion
+C 0x836F B: salta
+C 0x8375 espera
+C 0x8379 B: salta
+C 0x837F la paleta de p02:9035
+C 0x8383 3 pasos
+C 0x8387 B: salta
+C 0x838A A = 0
+C 0x838C hecho
+C 0x8391 la imagen del titulo
+C 0x8394 pintada
+C 0x8397 desde 0
+C 0x839D 24 filas
+C 0x83A3 R23 un paso (p02:8708)
+L 0x83A9 sube_espera
+C 0x83AA 600h vueltas de espera
+C 0x83B0 aun
+C 0x83B4 B + 1: el paso
+C 0x83B6 R23 = B
+C 0x83BD cada 8...
+C 0x83BF ...una pausa
+C 0x83C2 una fila menos
+C 0x83C3 acabado: la paleta del titulo
+C 0x83C9 C0AF = 0?
+C 0x83CE no: espera
+C 0x83D6 C0B1 + 1
+C 0x83E0 30 cuadros...
+C 0x83E3 ...la paleta de p02:90D7
+C 0x83E9 pares
+C 0x83EC impares: 15 cuadros y p02:90DD
+C 0x83F4 un paso
+C 0x83F8 (C0AF)
+C 0x8400 sigue
+C 0x8405 el banco 12
+C 0x840C su paleta
+C 0x8413 sin CONTINUE: hecho
+C 0x841A la del CONTINUE
+C 0x841D hecho
+C 0x841E el banco
+C 0x8425 a 0xA000
+C 0x842A el desplazamiento
+C 0x8431 en la tabla de A000
+C 0x8435 DE = la palabra
+C 0x8438 hecho
+C 0x8439 pantalla apagada
+C 0x843C la paleta
+C 0x843F el banco y el mapa
+C 0x8442 a C600
+C 0x8447 descomprime
+C 0x844C hecho
+C 0x844D el banco (y una palabra que no se usa)
+C 0x8450 las losetas desde A000
+C 0x8457 la VRAM destino
+C 0x8461 el mapa de C600
+C 0x8464 24 filas
+C 0x846B pinta (p00:47C1)
+C 0x8470 el R23...
+C 0x8475 ...registro 23
+C 0x847A enciende
+C 0x847D hecho
+C 0x8481 hecho
+C 0x8485 hecho
+C 0x8486 (C0AF)
+C 0x848A los botones nuevos
+C 0x848E B?
+C 0x8490 si: sale
+C 0x8493 queda tiempo?
+C 0x8499 si: espera
+C 0x849C A = 0
+C 0x849E hecho
+C 0x849F A = los botones
+C 0x84A0 hecho
+C 0x84A1 E: el modo
+C 0x84A6 D: los pasos
+C 0x84AD espera BC cuadros
+C 0x84B4 el modo
+C 0x84B6 una lista
+C 0x84B8 15 colores
+C 0x84BD la lista
+C 0x84C2 un paso menos
+C 0x84C3 el siguiente
+C 0x84C6 A = 0
+C 0x84C8 hecho
+C 0x84C9 desde el color 1
+C 0x84CB 15 colores
+C 0x84CD A = RB
+C 0x84D2 E = G
+C 0x84DB SETPLT
+C 0x84DF (EXTROM)
+C 0x84E6 el color siguiente
+C 0x84E7 uno menos
+C 0x84E8 el siguiente
+C 0x84EA hecho
+C 0x84EB el color
+C 0x84EF FF: se acabo
+C 0x84F6 RB
+C 0x84FB G
+C 0x8502 SETPLT
+C 0x850B el siguiente
+C 0x850E hecho
+C 0x850F E, D
+C 0x8519 C, B
+C 0x8523 L, H
+C 0x8530 el bloque a C200 (p02:86C6)
+C 0x853D desde C200...
+C 0x8540 ...a la VRAM
+C 0x854C la VRAM 400h mas alla (8 lineas)
+C 0x8552 una fila menos
+C 0x8553 la siguiente
+C 0x8556 hecho
+C 0x8557 8 lineas
+C 0x855F LDIRVM
+C 0x8564 80h bytes por linea
+C 0x8570 una linea menos
+C 0x8573 la siguiente
+C 0x8576 hecho
+C 0x8577 la ficha de la animacion: A...
+C 0x857C ...DE la VRAM...
+C 0x8586 ...BC el tamano...
+C 0x8590 ...HL los cuadros
+C 0x859B 300 cuadros (C0AD)
+C 0x85A2 (C0B3)
+C 0x85AA el primer cuadro
+C 0x85B0 el bit 7: repetir
+C 0x85B2 no: a esperar
+C 0x85C5 16 lineas
+C 0x85CA a 0 (BIGFIL)
+C 0x85D1 la linea siguiente
+C 0x85D6 una menos
+C 0x85D7 la siguiente
+C 0x85F6 1x1
+C 0x85F9 el cuadro
+C 0x8600 400h mas alla
+C 0x860B el otro
+C 0x8614 el byte de la lista
+C 0x8620 una vuelta menos
+C 0x8621 acabadas
+C 0x8624 AAh: espera
+C 0x8628 0: se acabo
+C 0x8630 una espera
+C 0x8636 aun
+C 0x8638 sigue
+C 0x863B HL = DE + H x 400h
+C 0x863F 400h por fila
+C 0x8643 H veces
+C 0x8649 hecho
+C 0x864A C0AD = 0?
+C 0x864F si: se acabo
+C 0x8652 los botones nuevos
+C 0x8658 A: se acabo
+C 0x865E B: sale ya
+C 0x8661 queda tiempo?
+C 0x8666 si
+C 0x8669 18 cuadros
+C 0x866F la paleta de p02:90CF
+C 0x8677 C0B4 + 1
+C 0x867C pares
+C 0x867F impares: p02:90D3
+C 0x8683 la paleta
+C 0x8686 sigue
+C 0x868F el bit 7?
+C 0x8693 H - 2
+C 0x869A IX + 2 x L
+C 0x86A1 las vueltas
+C 0x86A3 una menos
+C 0x86A4 ninguna: se acabo
+C 0x86A7 otra con el bit 7
+C 0x86A9 repite
+C 0x86AC A = 0
+C 0x86AE hecho
+C 0x86B4 hecho
+C 0x86B6 el mando
+C 0x86B9 los de antes
+C 0x86BD los que no estaban
+C 0x86BE D = los nuevos
+C 0x86C0 guarda los de ahora
+C 0x86C3 B = los nuevos
+C 0x86C5 hecho
+C 0x86C6 a C200
+C 0x86C9 C = las columnas
+C 0x86CA las losetas (C07B)
+C 0x86CD el numero de loseta
+C 0x86D4 cuenta hasta ella...
+C 0x86D5 ...(0: esta)
+C 0x86D9 32 bytes por loseta
+C 0x86DE una menos
+C 0x86E3 8 lineas
+C 0x86E5 de 4 bytes
+C 0x86E7 copia
+C 0x86EC los 4
+C 0x86F1 la linea siguiente de C200 (+7Ch)
+C 0x86F7 las 8
+C 0x86FC la columna siguiente
+C 0x8703 una menos
+C 0x8704 la siguiente
+C 0x8707 hecho
+C 0x870B DE = la VRAM
+C 0x870E HL = el mapa
+C 0x870F una fila
+C 0x8714 pinta (p00:47C1)
+C 0x8717 la fila siguiente del mapa
+C 0x871C 400h mas alla en la VRAM
+C 0x8725 pasada 8000h...
+C 0x872A ...vuelve a 0
+C 0x872F hecho
+C 0x8732 la musica 0Dh
+C 0x8737 (C0B2)
+C 0x873A la pagina 1 a 0 y los sprites alli
+C 0x8741 la mujer habla
+C 0x8744 el texto sube
+C 0x8747 los sprites
+C 0x874A las letras
+C 0x874D el final
+L 0x8750 final_espera
+C 0x8750 espera un boton
+C 0x8755 ninguno
+C 0x875A C0B9 = 0
+C 0x875D hecho: el cartucho vuelve a INIT
+C 0x875E la imagen del final (p02:9869)
+C 0x8765 pintada
+C 0x8768 desde la VRAM 7C00h
+C 0x876E 24 pasos
+C 0x8770 el mapa desde CBE0
+C 0x8774 una fila (p02:87D5)
+L 0x877A final_espera_r23
+C 0x877B 600h vueltas
+C 0x8781 espera
+C 0x8785 B - 1: el R23 un paso
+C 0x8787 registro 23
+C 0x878E cada 8...
+C 0x8790 ...espera
+C 0x8793 un paso menos
+C 0x8794 acabado
+C 0x879A C0AF = 0?
+C 0x879F no: espera
+C 0x87A7 C0B1 + 1
+C 0x87B1 30 cuadros...
+C 0x87B4 ...la paleta de p02:98BC
+C 0x87B8 pares
+C 0x87BD impares: 15 cuadros y p02:98C2
+C 0x87C5 un paso
+C 0x87C9 (C0AF)
+C 0x87D1 sigue
+C 0x87D4 hecho
+C 0x87D8 DE = la VRAM
+C 0x87DB HL = el mapa
+C 0x87DC una fila
+C 0x87E1 pinta
+C 0x87E4 la fila de antes del mapa (- 20h)
+C 0x87F0 400h antes en la VRAM
+C 0x87F9 por debajo de 0...
+C 0x87FC ...vuelve a 041Fh
+C 0x8803 hecho
+C 0x8804 C0B3 = 3Fh
+C 0x8809 la lista de p02:988E
+C 0x880D cuantas
+C 0x8812 C0B4 = 0
+C 0x8818 la imagen siguiente (p02:8852)
+C 0x881D 8 vueltas
+C 0x8821 los sprites
+C 0x8828 las 8
+C 0x882F R2 = C0B3: la pagina que se ve
+C 0x8838 la primera vez: limpia
+C 0x883E la otra pagina (xor 20h)
+C 0x8847 C0B4 + 1
+C 0x884D una menos
+C 0x884E la siguiente
+C 0x8851 hecho
+C 0x8852 el banco y el mapa...
+C 0x8855 ...a C600
+C 0x885A descomprime
+C 0x885F el banco de las losetas
+C 0x8862 desde A000
+C 0x8868 el mapa
+C 0x886B 24 filas
+C 0x886D desde la VRAM 0
+C 0x8875 la pagina
+C 0x8878 la 0 o la 1
+C 0x887D + 8000h
+C 0x8880 una fila
+C 0x8885 pinta
+C 0x8888 los sprites
+C 0x888E 400h mas alla
+C 0x8894 la fila siguiente del mapa
+C 0x8899 una menos
+C 0x889A la siguiente
+C 0x889F R23 = 0
+C 0x88A4 hecho
+C 0x88A5 la VRAM 6A00-7FFF a 0
+C 0x88B0 sprites fuera
+C 0x88B3 Lupin
+C 0x88B6 sin borrar, R11 = 0
+C 0x88BD hecho
+C 0x88BE la primera vez no
+C 0x88C3 a la tabla de atributos
+C 0x88C6 la lista de p02:98A3
+C 0x88CA en C0B5
+C 0x88CE la ficha C0B4 - 1...
+C 0x88D3 ...x 3
+C 0x88DA X
+C 0x88DD Y
+C 0x88E0 el patron
+C 0x88E3 a 7600h
+C 0x88E6 X - 1
+C 0x88E9 se acabo
+C 0x88EE Y - 1
+C 0x88F0 se acabo
+C 0x88F4 el sprite de arriba a la izquierda
+C 0x88F7 el patron + 4
+C 0x88FC X al otro lado (80h - X + 80h)
+C 0x8902 el de arriba a la derecha
+C 0x8909 Y al otro lado
+C 0x890F abajo a la derecha
+C 0x891A X de vuelta
+C 0x891E abajo a la izquierda
+C 0x8922 el siguiente paso
+C 0x8925 hecho
+C 0x892D Y
+C 0x8930 X
+C 0x8933 el patron
+C 0x8936 el color 0
+C 0x893D 4 bytes
+C 0x8940 LDIRVM
+C 0x8944 el siguiente sprite
+C 0x894F hecho
+C 0x8950 la lista de p02:98AC
+C 0x8954 cuantas
+C 0x895A la espera
+C 0x8964 (C0AF)
+C 0x8967 espera
+C 0x896C aun
+C 0x896E sprites fuera
+C 0x8971 a 7600h
+C 0x8978 X = 78h
+C 0x897A Y = 58h
+C 0x897C el desplazamiento...
+C 0x8986 ...de la VRAM
+C 0x8987 el patron
+C 0x898C el sprite
+C 0x8990 una menos
+C 0x8991 la siguiente
+C 0x8994 hecho
+C 0x8996 sprites fuera
+C 0x899B C0B4 = 0
+C 0x899E 60 cuadros
+C 0x89A4 espera
+C 0x89AB R2 = 3Fh: la pagina 1
+C 0x89B0 la imagen de p02:989F
+C 0x89BB registro 2
+C 0x89C0 hecho
+C 0x89C4 128 bytes
+C 0x89C7 Y = E0
+C 0x89CC hecho
+C 0x89CD el tipo 28h
+C 0x89D3 C039 = C04D = C055 = 0
+C 0x89DC sus patrones
+C 0x89DF hecho
+C 0x89E4 sin borrar
+C 0x89E7 la pagina 1...
+C 0x89EA ...32 KB a 0
+C 0x89F2 R11 = 1
+C 0x89F4 registro 11
+C 0x89F9 hecho
+C 0x8A34 C0BB: la direccion
+C 0x8A38 0: nada
+C 0x8A40 la otra direccion
+C 0x8A47 las dos iguales
+C 0x8A4E prueba la primera
+C 0x8A51 fuera
+C 0x8A54 choca: prueba la otra
+C 0x8A56 libre: Y...
+C 0x8A59 ...X
+C 0x8A5C fuera de la pantalla?
+C 0x8A62 la otra
+C 0x8A68 fuera
+C 0x8A6B choca
+C 0x8A72 cambia las dos...
+C 0x8A79 ...y gira 180 grados
+C 0x8A81 sin acarreo
+C 0x8A88 cambia las dos
+C 0x8A8F y gira la otra
+C 0x8A99 C0BB = 0: se acabo
+C 0x8AA5 hecho
+C 0x8AA6 3 o 7 segun el lado
+C 0x8AB3 las dos
+C 0x8AB9 5: abajo
+C 0x8ABE fuera
+C 0x8AC1 choca: abajo
+C 0x8AC3 libre
+C 0x8AC9 fuera de la pantalla?
+C 0x8ACF sin acarreo
+C 0x8AD2 la otra, abajo
+C 0x8AD7 otra vez
+C 0x8ADA 4 puntos
+C 0x8ADD la posicion
+C 0x8AE3 fuera: acarreo
+C 0x8AE7 fuera: acarreo
+C 0x8AE9 choca? (Z)
+C 0x8AED sin acarreo
+C 0x8AF2 la musica 0Ch
+C 0x8AF5 sprites fuera
+C 0x8AF8 a la VRAM
+C 0x8AFB el cuadro 4
+C 0x8B00 su sprite de arriba
+C 0x8B05 y el de abajo (+16)
+C 0x8B0C el patron 14h
+C 0x8B11 sus patrones
+C 0x8B14 10 cuadros
+C 0x8B1A espera
+C 0x8B21 el cuadro 5
+C 0x8B2B el sprite E8h: fuera
+C 0x8B30 sus patrones
+C 0x8B35 el tipo 2
+C 0x8B38 los sprites de Lupin
+C 0x8B3C los de abajo fuera
+L 0x8B47 game_over_cae
+C 0x8B47 4 puntos hacia abajo (direccion 5)
+C 0x8B4F fuera: se acabo
+C 0x8B52 choca: se acabo
+C 0x8B55 la Y nueva a sus tres sprites
+C 0x8B60 a la VRAM
+C 0x8B65 sigue
+C 0x8B67 60 cuadros
+C 0x8B6D espera
+C 0x8B74 pantalla apagada
+C 0x8B77 sprites fuera
+C 0x8B7A la VRAM 0000-63FF a 0
+C 0x8B87 el banco 12
+C 0x8B8D sus losetas
+C 0x8B90 la paleta y el letrero de p02:91D2
+C 0x8B97 pantalla encendida
+C 0x8B9A 180 cuadros
+C 0x8BA0 espera
+C 0x8BA9 el banco 3
+C 0x8BAC calla
+C 0x8BAF C0B9 = 10h: GAME OVER
+C 0x8BB4 hecho
+C 0x8BB5 C038 = C039 = C055 = 0
+C 0x8BC1 C04D = B
+C 0x8BC4 HL = 7600h
+C 0x8BC7 hecho
+C 0x8BC8 3 sprites
+C 0x8BCB E8h: Y fija
+C 0x8BD0 Y de Lupin + B
+C 0x8BD7 la Y
+C 0x8BDB X de Lupin
+C 0x8BDE la X
+C 0x8BE1 el siguiente sprite
+C 0x8BE5 uno menos
+C 0x8BE6 el siguiente
+C 0x8BE9 hecho
+C 0x8BEB WRTVRM de la SUB-ROM
+C 0x8BF3 hecho
+C 0x8BF4 p02:8C81
+C 0x8BF8 cuantos tramos
+C 0x8BFE la VRAM del primero
+C 0x8C07 la loseta del mapa
+C 0x8C10 C0B6 = 10h
+C 0x8C15 60 cuadros
+C 0x8C1B hecho
+C 0x8C1C C0AF = 0?
+C 0x8C21 no: nada
+C 0x8C22 quedan tramos?
+C 0x8C26 no
+C 0x8C27 8 bytes
+C 0x8C2B el primero, 16
+C 0x8C32 borra
+C 0x8C35 uno menos
+C 0x8C3C el ultimo
+C 0x8C41 el de al lado
+C 0x8C47 borra
+C 0x8C4D el siguiente (4 bytes mas alla)
+C 0x8C54 la loseta del mapa de choques...
+C 0x8C59 ...a 0
+C 0x8C5E y la de abajo
+C 0x8C62 la siguiente
+C 0x8C66 5 cuadros
+C 0x8C6C hecho
+C 0x8C6E 4 bytes
+C 0x8C71 a 0
+C 0x8C74 (BIGFIL)
+C 0x8C78 la linea siguiente
+C 0x8C7D una menos
+C 0x8C7E la siguiente
+C 0x8C80 hecho
+C 0x8C89 C0B1 = 1: elegir
+C 0x8C8E C0B2 = 0
+C 0x8C91 hecho
+C 0x8C92 la fase
+C 0x8C96 0: nada
+C 0x8C99 1: elegir
+C 0x8C9E 2: pintar
+C 0x8CA3 3: abrir
+C 0x8CA6 hecho
+C 0x8CA7 C0B2: cual
+C 0x8CAD en p02:8DC3
+C 0x8CB6 FF: vuelta al principio
+C 0x8CC1 el tramo
+C 0x8CC4 la habitacion
+C 0x8CC7 pares: p02:8DD2
+C 0x8CCF impares: p02:8DEE
+C 0x8CD5 (C0B3)
+C 0x8CD9 la VRAM
+C 0x8CE3 8 lineas
+C 0x8CE7 el color BBh
+C 0x8CE9 16 bytes
+C 0x8CF0 la linea siguiente
+C 0x8CF5 una menos
+C 0x8CF6 la siguiente
+C 0x8CF8 la loseta del mapa
+C 0x8D01 a 0 (4 losetas)
+C 0x8D0F C0AF = 0
+C 0x8D15 C0B1 + 1
+C 0x8D1C hecho
+C 0x8D1D C0AF = 0?
+C 0x8D22 no
+C 0x8D23 el tramo
+C 0x8D2D 8 lineas
+C 0x8D31 BBh
+C 0x8D33 16 bytes
+C 0x8D3A la siguiente linea
+C 0x8D3F una menos
+C 0x8D40 la siguiente
+C 0x8D42 la loseta
+C 0x8D4B a 0
+C 0x8D59 20 cuadros
+C 0x8D5F C0B1 + 1
+C 0x8D62 C0AF = 0?
+C 0x8D67 no
+C 0x8D68 el banco 7
+C 0x8D6D su palabra A012...
+C 0x8D77 ...el juego de losetas
+C 0x8D7A la VRAM
+C 0x8D84 2 x 4 losetas
+C 0x8D8A de p02:8E0A
+C 0x8D8E las pinta
+C 0x8D91 el mapa de choques
+C 0x8D9B las losetas de p02:8E0A
+C 0x8D9F 8
+C 0x8DA4 al mapa
+C 0x8DA8 una menos
+C 0x8DAB cada 4...
+C 0x8DB0 ...la fila siguiente
+C 0x8DB6 C0B2 + 1
+C 0x8DBD C0B1 = 1
+C 0x8DC2 hecho
+C 0x8E12 guarda los registros
+C 0x8E22 B = la fila 6
+C 0x8E33 (FF: ya tecleada: espera F1)
+C 0x8E3B pulsada?
+C 0x8E40 la siguiente
+C 0x8E42 la fila...
+C 0x8E46 ...FF?
+C 0x8E4E xor
+C 0x8E52 espera F1
+C 0x8E5C hecho
+C 0x8E70 el banco 3
+C 0x8E75 calla
+C 0x8E78 2 cuadros
+C 0x8E7E espera
+C 0x8E86 la musica B
+C 0x8E87 (A006)
+C 0x8E8A hecho
+C 0x8E8B la paleta de p02:8F05...
+C 0x8E8F ...3 pasos
+C 0x8E95 hecho
+# --- fin de las notas por tandas ---
+
+# ---- zonas de datos: las escribe tools/zonas.py, no tocar a mano ----
+D 0x8000 0x804a tesoros_lista_7FCB  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36) (sigue del banco 1: el 2 va detras, en 8000h)
+D 0x804a 0x8061 tesoros_habitaciones_804A  Las palabras de las listas de tesoros de cada habitacion (p01:6A5A)
+D 0x8061 0x8091 tesoros_habitaciones_8061  Las palabras de las listas de tesoros de cada habitacion (p01:6A5A)
+D 0x8091 0x80ad tesoros_habitaciones_8091  Las palabras de las listas de tesoros de cada habitacion (p01:6A5A)
+D 0x80ad 0x80e3 tesoros_habitaciones_80AD  Las palabras de las listas de tesoros de cada habitacion (p01:6A5A)
+D 0x80e3 0x80f1 tesoros_habitaciones_80E3  Las palabras de las listas de tesoros de cada habitacion (p01:6A5A)
+D 0x80f1 0x813f tesoros_lista_80F1  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x813f 0x8140 tesoros_lista_813F  n y n tesoros de 4 bytes: Y, X, tipo 1Fh-26h y la columna o fila que los hace salir (p01:6A65, 6AF6, 6B36)
+D 0x8140 0x8200 relleno_8200  E0 E0 1F E0 (un tesoro vacio) y ceros hasta 8200h, donde empieza el codigo (p00:420B llama alli)
+D 0x8995 0x8996 resto_8995  Un `ret` detras del de p02:8994; sin referencia: ningun operando del codigo apunta aqui y el trazado no tiene puntos ciegos, asi que ningun camino llega
+D 0x89fa 0x8a34 prueba_vdp_sin_uso  SCREEN 5, la pagina 0 a 00 y la 1 a 55h y un bucle que cambia de pagina (R2 xor 20h) con una espera: una prueba de las dos paginas; sin referencia: ningun operando del codigo apunta aqui y el trazado no tiene puntos ciegos, asi que ningun camino llega
+D 0x8c81 0x8c87 fase7_tramos  Lo que borra la fase 7 (p02:8BF4): cuantos, la VRAM y la loseta del mapa
+D 0x8dc3 0x8dd2 laberinto_orden  El orden de los tramos del laberinto (p02:8CAD), hasta FF
+D 0x8dd2 0x8dee laberinto_pares  Los tramos de las habitaciones pares: VRAM y loseta (p02:8CC7)
+D 0x8dee 0x8e0a laberinto_impares  Los de las impares (p02:8CCF)
+D 0x8e0a 0x8e12 laberinto_losetas  Las 8 losetas que pinta p02:8D8A
+D 0x8e5d 0x8e6f clave  La clave de la pausa (p02:8E19): fila y mascara de S, E, T, D, M, O, D, E; FF y el bit que cambia en C0DD (2)
+D 0x8e96 0x8ebb imagen_logotipo  El logotipo de Toho (p02:82CF): 15 colores, el mapa (banco 10) y las losetas (banco 12), la VRAM y el R23
+D 0x8ebb 0x8ee0 imagen_mujer  La mujer de Babilonia (p02:8301): lo mismo
+D 0x8ee0 0x8f05 imagen_titulo  El titulo (p02:8235): lo mismo, con las losetas del banco 11
+D 0x8f05 0x8f9d paleta_parpadeo  Los pasos de paleta del logotipo y del menu (p02:82E3, p02:82B7)
+D 0x8f9d 0x9035 paleta_mujer  Los pasos de paleta de la mujer (p02:8333)
+D 0x9035 0x90cd paleta_mujer2  Los de p02:82FA y p02:837F
+D 0x90cd 0x90cf paleta_texto  Las paginas del texto de la presentacion (p02:8320)
+D 0x90cf 0x90d3 paleta_texto2  Las de p02:866F
+D 0x90d3 0x90d7 paleta_texto3  Las de p02:867F
+D 0x90d7 0x90dd paleta_titulo1  La paleta del titulo que sube (p02:83E3)
+D 0x90dd 0x90e3 paleta_titulo2  La otra (p02:83EF)
+D 0x90e3 0x90f7 escena_marco_tabla  Las palabras del bloque de cada escena C0B9 (p02:8344)
+D 0x90f7 0x91a5 bloque_marco  El marco de la ventana del texto: un bloque de losetas (p02:850F)
+D 0x91a5 0x91b1 bloque_titulo  El bloque START del titulo (p02:8408)
+D 0x91b1 0x91c0 bloque_continue  El bloque CONTINUE (p02:8416)
+D 0x91c0 0x91c9 cursor_start  El cursor en START (p02:8293)
+D 0x91c9 0x91d2 cursor_continue  El cursor en CONTINUE (p02:82AA)
+D 0x91d2 0x91e1 bloque_game_over  GAME OVER (p02:8B90)
+D 0x91e1 0x91f5 escena_anima_tabla  Las palabras de la animacion de cada escena C0B9 (p02:835C)
+D 0x91f5 0x9306 escena_anima_91F5  Una animacion de escena: bloque y sus cuadros (p02:8577)
+D 0x9306 0x93cb escena_anima_9306  Una animacion de escena: bloque y sus cuadros (p02:8577)
+D 0x93cb 0x9490 escena_anima_93CB  Una animacion de escena: bloque y sus cuadros (p02:8577)
+D 0x9490 0x9555 escena_anima_9490  Una animacion de escena: bloque y sus cuadros (p02:8577)
+D 0x9555 0x95f4 escena_anima_9555  Una animacion de escena: bloque y sus cuadros (p02:8577)
+D 0x95f4 0x9693 escena_anima_95F4  Una animacion de escena: bloque y sus cuadros (p02:8577)
+D 0x9693 0x9758 escena_anima_9693  Una animacion de escena: bloque y sus cuadros (p02:8577)
+D 0x9758 0x9869 escena_anima_9758  Una animacion de escena: bloque y sus cuadros (p02:8577)
+D 0x9869 0x988e imagen_final  La imagen del final (p02:875E)
+D 0x988e 0x989f final_imagenes  Las imagenes que pasa el final (p02:8809): cuantas y banco/mapa/losetas
+D 0x989f 0x98a3 final_ultima  La ultima (p02:89B0)
+D 0x98a3 0x98ac final_sprites  Los pasos de los sprites del final (p02:88C6)
+D 0x98ac 0x98bc final_letras  Las letras del final (p02:8950)
+D 0x98bc 0x98c2 paleta_final1  La paleta del final (p02:87B4)
+D 0x98c2 0x98c7 paleta_final2  La otra (p02:87C0)
+D 0x98c7 0xa000 relleno_final  Ceros y FF hasta el final del banco: nada lo lee
+# ---- fin de las zonas de tools/zonas.py ----

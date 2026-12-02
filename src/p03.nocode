@@ -1,0 +1,4 @@
+# Zonas del banco 3 donde el trazador NO puede entrar: las tablas
+# de saltos (tools/cartucho_datos.py, ZONAS_TABLA).
+0xa24c 0xa26c   tabla de 16 palabras que salta p03:A278 (ordenes de musica E0-FF)
+0xa1db 0xa1eb   tabla de 8 palabras que salta p03:A0ED (bytes de musica por sus 3 bits altos)

@@ -1,0 +1,6 @@
+# Notas del banco 12
+
+# ---- zonas de datos: las escribe tools/zonas.py, no tocar a mano ----
+D 0xa000 0xbfe0 losetas  Las losetas de las escenas (32 bytes cada una desde A000, p02:8450): en el banco 12 tambien las letras (70h-FEh, p01:71B0)
+D 0xbfe0 0xc000 relleno_final  Relleno hasta el final del banco: 32 bytes, solo 00 y FF; nada lo lee
+# ---- fin de las zonas de tools/zonas.py ----

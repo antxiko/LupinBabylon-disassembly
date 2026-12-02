@@ -1,0 +1,5 @@
+# Notas del banco 11
+
+# ---- zonas de datos: las escribe tools/zonas.py, no tocar a mano ----
+D 0xa000 0xc000 losetas  Las losetas de las escenas (32 bytes cada una desde A000, p02:8450)
+# ---- fin de las zonas de tools/zonas.py ----

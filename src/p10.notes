@@ -1,0 +1,15 @@
+# Notas del banco 10
+
+# ---- zonas de datos: las escribe tools/zonas.py, no tocar a mano ----
+D 0xa000 0xa012 escenas_directorio  Las 9 palabras de los mapas de las escenas: el logotipo, la mujer, el titulo, el final y sus 5 imagenes (p02:8431, con el byte de la ficha)
+D 0xa012 0xa440 mapa_escena_A012  El mapa comprimido (RLE de p01:6D00) de la escena 2: 32 x 24 losetas de los bancos 11-13
+D 0xa440 0xa5ff mapa_escena_A440  El mapa comprimido (RLE de p01:6D00) de la escena 1: 32 x 24 losetas de los bancos 11-13
+D 0xa5ff 0xa986 mapa_escena_A5FF  El mapa comprimido (RLE de p01:6D00) de la escena 3: 32 x 24 losetas de los bancos 11-13
+D 0xa986 0xaa75 mapa_escena_A986  El mapa comprimido (RLE de p01:6D00) de la escena 4: 32 x 24 losetas de los bancos 11-13
+D 0xaa75 0xaaea mapa_escena_AA75  El mapa comprimido (RLE de p01:6D00) de la escena 5: 32 x 24 losetas de los bancos 11-13
+D 0xaaea 0xab3d mapa_escena_AAEA  El mapa comprimido (RLE de p01:6D00) de la escena 6: 32 x 24 losetas de los bancos 11-13
+D 0xab3d 0xab87 mapa_escena_AB3D  El mapa comprimido (RLE de p01:6D00) de la escena 7: 32 x 24 losetas de los bancos 11-13
+D 0xab87 0xabfc mapa_escena_AB87  El mapa comprimido (RLE de p01:6D00) de la escena 8: 32 x 24 losetas de los bancos 11-13
+D 0xabfc 0xac59 mapa_escena_ABFC  El mapa comprimido (RLE de p01:6D00) de la escena 0: 32 x 24 losetas de los bancos 11-13
+D 0xac59 0xc000 relleno_final  Relleno hasta el final del banco: 5031 bytes, solo 00 y FF; nada lo lee
+# ---- fin de las zonas de tools/zonas.py ----

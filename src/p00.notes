@@ -1,0 +1,2242 @@
+# Notas del banco 00
+
+
+
+
+
+
+
+
+# --- A MANO, POR TANDAS (seccion que reescribe tools/mete_notas.py desde work/notas_pNN.txt) ---
+L 0x4011 init
+B 0x4011 INIT (la cabecera apunta aqui). Pone los bancos del mapper, el cartucho tambien en la pagina 2,
+B 0x4011 SCREEN 5 con sprites de 16x16, el motor de musica del banco 3, engancha la interrupcion en
+B 0x4011 H.TIMI y salta al bucle de arriba del todo (p00:4200).
+C 0x4011 la pila bajo F100 (F100-F10C son del motor de musica)
+C 0x4014 bancos 1 en 0x6000, 2 en 0x8000 y 3 en 0xA000
+C 0x4017 RSLREG: los slots de las cuatro paginas
+C 0x401A borra el slot de la pagina 2...
+C 0x401D ...y le pone el de la pagina 1 (bits 2-3 a 4-5): el cartucho tambien en 8000-BFFF
+C 0x4022 WSLREG (no mira si el slot esta expandido)
+C 0x4025 SCRMOD = 5...
+C 0x402A ...y CHGMOD: SCREEN 5
+C 0x402D GRPNAM = 0: la pantalla desde el principio de la VRAM
+C 0x4033 GRPATR = 7600h: los atributos de los sprites
+C 0x4039 GRPPAT = 7800h: sus patrones
+C 0x403F R1 = E2h: pantalla encendida, interrupcion de cuadro y sprites de 16x16
+C 0x4045 R7 = 1: el borde, color 1
+C 0x404B R9 = 0: 192 lineas
+C 0x4051 la musica (banco 3): calla los tres canales
+C 0x4054 la palabra de A00C apunta a la cabecera del motor...
+C 0x4057 ...que A000 copia a F100-F107 (tablas de canciones, envolventes y efectos)
+C 0x405A `jp 4119h` en H.TIMI (FD9F): la interrupcion de cada cuadro
+C 0x4065 CLIKSW = 0: sin clic al pulsar teclas
+L 0x406C pon_bancos
+B 0x406C Pone el banco 1 en 0x6000 y el 2 en 0x8000 (no se vuelven a tocar) y el 3 (la musica) en 0xA000.
+C 0x406D registro 6800-6FFF del ASCII8: el banco de 0x6000
+C 0x4072 registro 7000-77FF: el banco de 0x8000
+C 0x4077 y el 3 en 0xA000, por la entrada de abajo
+L 0x4079 pon_banco
+B 0x4079 Pone el banco A en 0xA000 (registro 7800-7FFF) y lo apunta en C037, que es lo que la interrupcion
+B 0x4079 repone despues de tocar la musica del banco 3. Todo el cartucho cambia de banco por aqui.
+C 0x4079 la copia para la interrupcion
+C 0x407D el registro del mapper, con las interrupciones cortadas
+L 0x4082 multiplica
+B 0x4082 BC = B x C (8 bits por 8), por sumas y desplazamientos. Conserva AF, DE y HL.
+C 0x4085 ocho bits
+C 0x4087 el multiplicador en A, que va soltando sus bits por la derecha
+C 0x408A HL = el resultado
+C 0x408D el bit de abajo...
+C 0x4091 ...si esta, suma el multiplicando
+C 0x4092 el multiplicando, una vez mas grande
+C 0x409A BC = HL
+L 0x40A0 lee_mando
+B 0x40A0 Lee el mando: C = direccion (0-8, la de los cursores o la del mando 1), B = botones (bit 0 espacio
+B 0x40A0 o boton A, bit 1 GRAPH o boton B). Si F1 esta pulsada, antes se queda en la pausa (p00:40EE).
+C 0x40A0 fila 6 de la matriz: F1 en el bit 5
+C 0x40A5 pulsada (0): la pausa
+L 0x40AA lee_mando_sin_pausa
+C 0x40AA GTSTCK 0: los cursores
+C 0x40B1 GTSTCK 1: el mando 1
+C 0x40B7 la de los dos que se este pulsando
+C 0x40BD GTTRIG 0: la barra espaciadora...
+C 0x40C9 ...GTTRIG 1: el boton A del mando: los dos al bit 0
+C 0x40D3 fila 6, bit 2: GRAPH...
+C 0x40DE ...al bit 1
+C 0x40E3 GTTRIG 3: el boton B del mando, tambien al bit 1
+L 0x40EE pausa
+B 0x40EE La pausa (F1): calla la musica, deja C0DF a 1 (la interrupcion solo cuenta un temporizador),
+B 0x40EE espera a que se suelte F1 y entra en p02:8E12, que espera la siguiente F1 mientras mira si se
+B 0x40EE teclea la clave escondida. Al salir repone la pantalla y espera 15 cuadros.
+C 0x40EE el banco 3 y su A003: calla la musica
+C 0x40F6 C0DF = 1: la interrupcion solo descuenta el primer temporizador
+C 0x40FB espera a que se suelte F1
+C 0x4104 la pausa de verdad, con la clave (p02:8E12)
+C 0x4107 vuelve a poner el banco de la musica de la fase y su cancion
+C 0x410A 15 cuadros de espera (el temporizador C091)...
+C 0x4115 C0DF = 0: la interrupcion vuelve a contar los 16
+L 0x4119 interrupcion
+B 0x4119 La interrupcion de cada cuadro (H.TIMI). Pone el banco 3 en 0xA000, da un paso a la musica,
+B 0x4119 repone el banco que hubiera (la copia de C037) y descuenta los 16 temporizadores de C091-C0B0
+B 0x4119 (en la pausa, solo el primero).
+C 0x4121 el banco 3, la musica...
+C 0x4126 ...un paso del motor (A009)
+C 0x4129 repone el banco de la copia
+C 0x412F 16 temporizadores de 16 bits desde C091
+C 0x4135 en la pausa (C0DF), solo el primero
+L 0x414D descuenta
+B 0x414D Resta 1 a la palabra de IX si no es 0, y pasa a la siguiente.
+C 0x414D la palabra
+C 0x4153 ya en 0: se queda
+C 0x415F IX a la siguiente palabra
+L 0x4200 arranque
+B 0x4200 El bucle de arriba del todo: limpia la RAM y los sprites, la musica, las escenas del banco 2
+B 0x4200 (presentacion, titulo y menu) y monta la fase. Despues de GAME OVER vuelve a p00:4203.
+C 0x4200 sprites fuera y la RAM C000-CFFF a 0
+L 0x4203 de_nuevo
+C 0x4203 el banco 3: calla la musica
+C 0x420B las escenas del principio (p02:8200): presentacion, titulo, CONTINUE...
+C 0x420E guarda la fase en E por si se continua
+C 0x4213 la VRAM y la RAM C000-DFFF a 0 (D se conserva en la pila)
+C 0x4217 D = 0: partida nueva
+C 0x421B D <> 0 (CONTINUE): la fase que se llevaba...
+C 0x421F ...o en la que se elija con el teclado (p01:6BBC, la eleccion de fase escondida)
+L 0x4222 empieza_fase
+C 0x4222 la musica de la fase
+C 0x4225 pantalla apagada mientras se monta
+C 0x4228 las variables de la partida y la primera pantalla (p00:42FB)
+C 0x422B el marcador entero (p01:70E1)
+C 0x422E los patrones de los sprites en espejo, del banco 15 a la RAM D000 (p00:4AB1)
+C 0x4234 Lupin en su sitio (p00:42D4)
+C 0x4237 C000 = FF: el turno, que empieza en el 0
+C 0x423C el puntero de los temporizadores de los turnos
+L 0x4244 bucle_principal
+B 0x4244 El bucle principal: tres turnos (C000 = 0, 1, 2) con un temporizador cada uno (C091, C093,
+B 0x4244 C095). Cada vuelta lee el mando y busca el siguiente turno cuyo temporizador haya llegado a 0;
+B 0x4244 lo recarga con su tabla (p00:4291) y salta a su rutina (p00:428B): 0 Lupin y la fase, 1 los
+B 0x4244 enemigos, 2 nada.
+C 0x4244 la vuelta: cada turno vuelve aqui con su ret
+C 0x4248 el mando a C04F/C050
+C 0x424F el temporizador siguiente...
+C 0x4253 ...y el turno siguiente (0, 1, 2 y vuelta)
+C 0x425E del 2 se vuelve al primero, C091
+C 0x4265 ese temporizador aun no ha llegado a 0: el siguiente
+C 0x426E este es el turno: se apunta el temporizador...
+C 0x4272 ...y se recarga con lo que dice p00:4291 (cuadros, en big endian: 1, 0 y 1)
+C 0x4281 y se salta a la rutina del turno, de p00:428B
+L 0x4297 limpia_todo
+B 0x4297 Sprites fuera (CLRSPR) y la RAM C000-CFFF a 0. p00:42A8 deja la tabla de sprites de C114 a E0.
+C 0x4297 CLRSPR
+L 0x42A0 llena_ceros
+C 0x42A0 BC bytes desde HL a 0
+L 0x42A8 sprites_fuera
+C 0x42A8 los 6Ch bytes de los sprites de C114 (27 sprites x 4)...
+C 0x42AE ...a E0: la Y que los deja fuera de la pantalla
+L 0x42B4 limpia_vram
+B 0x42B4 Las 32 KB de VRAM de 0000 y la RAM C000-DFFF a 0.
+C 0x42B4 BIGFIL: 32 KB de VRAM a 0
+C 0x42BE y la RAM C000-DFFE
+L 0x42C6 mando
+B 0x42C6 Lee el mando a C04F (direccion 0-8) y C050 (botones, bits 0 y 1).
+L 0x42D4 pon_lupin
+B 0x42D4 Lupin (el tipo de sprite 0, direccion 0) en el hueco de sprites 0, en C100 con Y = 8;
+B 0x42D4 luego vuelca los atributos (p01:6F4F).
+C 0x42D4 C038 = 0: el tipo de sprite de Lupin; C039 = 0: los primeros patrones de la VRAM
+C 0x42DC C04D = 0: direccion
+C 0x42E7 sus patrones y colores a la VRAM
+C 0x42EA Y = 8 y patron 0
+L 0x42F2 vuelca_sprites
+C 0x42F2 los atributos de C100-C17F a la VRAM (p01:6F4F)
+L 0x42FB partida_nueva
+B 0x42FB Las variables de una partida: tres vidas, C013 = 2 (p00:4842 monta la primera habitacion
+B 0x42FB entrando por la izquierda), C034 = 0 y se ve la pagina 0.
+C 0x42FB C07F = 3: las vidas (los corazones de LIFE)
+C 0x4300 C013 = 2: la orden para p00:4842: entrar en la habitacion de al lado
+C 0x4305 C034 = 0: la habitacion (p00:4880 la sube a 1)
+C 0x430A R2 = 1Fh: se ve la pagina 0 de la VRAM
+L 0x4313 monta_habitacion
+B 0x4313 Monta la habitacion C034 de la fase C036 (p01:78B8, 4 bytes por fase: banco, juego de losetas,
+B 0x4313 base de las habitaciones). Descomprime el mapa a C660 (p01:6D00), guarda una copia de
+B 0x4313 C600-C8FF en CA00 para los choques, pinta las 22 filas de losetas (p00:47BC) y pone la paleta.
+C 0x4313 4 bytes por fase
+C 0x4321 el banco del mapa en 0xA000
+C 0x4327 la habitacion + la base de la fase: su palabra en la tabla de A000
+C 0x4333 DE = el mapa comprimido
+C 0x4334 descomprime a C660: 32 x 21 losetas (p01:6D00)
+C 0x433A la copia para los choques (CA00-CCFF)
+C 0x4345 la palabra del juego de losetas...
+C 0x434E ...a C07B: de donde p00:47F1 saca los dibujos
+C 0x4351 pinta desde C660 en la VRAM 0C00 (linea 24)
+L 0x435E pon_paleta
+B 0x435E La paleta de la fase (p01:7778): 15 colores de 2 bytes que van del color 1 al 15 por el
+B 0x435E puerto 0x9A (el 0 se queda negro).
+C 0x4367 R16 = 1: empieza en el color 1
+C 0x436D el puerto de datos del VDP de la BIOS (0007h) + 2 = el de la paleta
+C 0x4373 15 colores
+C 0x4375 RB (rojo y azul)
+C 0x4379 y 0G (verde)
+L 0x4380 turno_lupin
+B 0x4380 El turno 0, cada cuadro: Lupin (mando, saltos, armas), los objetos de la habitacion, los atributos
+B 0x4380 de los sprites a la VRAM, las vidas, lo especial de la fase 7 y los cambios de habitacion.
+C 0x4380 Lupin: mando, movimiento y golpes
+C 0x4383 el arma en uso (el disparo, el cohete, la bomba)
+C 0x4386 los objetos de la habitacion (p01:6A3F)
+C 0x4389 la recarga que suelta un enemigo (p01:6B78)
+C 0x438C los atributos de los sprites a la VRAM
+C 0x438F sin vidas: GAME OVER (o, con la clave, se rellenan)
+C 0x4392 la fase 7: el decorado que cambia (p00:4399)
+C 0x4395 el cambio de habitacion que pida C013
+L 0x4399 fase7_decorado
+B 0x4399 En la fase 7 (C036 = 6) algunas habitaciones cambian el decorado con el tiempo: de la 3 a la 8,
+B 0x4399 p02:8C1C; de la 11 en adelante (menos la 19), p02:8C92; desde la 10 (menos la 19) C0E0 = 1 y los
+B 0x4399 choques de Lupin miran otra caja (p01:6FAC).
+C 0x4399 solo en la fase 7
+C 0x43A2 habitaciones 0-2: nada
+C 0x43A9 3-8: p02:8C1C...
+C 0x43AC ...y C0E0 = 0
+C 0x43B1 la 9: nada; la 10: solo C0E0 = 1
+C 0x43B6 la 19: nada; las demas, p02:8C92 y C0E0 = 1
+L 0x43BC c0e0_a_1
+C 0x43BC C0E0 = 1
+L 0x43C2 lupin
+B 0x43C2 Lupin cada cuadro (IY = C100, su sprite): la direccion del mando, lo que le pase (C051: bit 0
+B 0x43C2 tocado, 1 agarrado, 2 cayendo, 3 rebote, 4 subiendo), el salto, el arma, el paso, la
+B 0x43C2 animacion y los choques con los enemigos.
+C 0x43C6 C038/C039 = 0: el tipo de sprite de Lupin y su hueco en la VRAM
+C 0x43CD la direccion del mando, la que se usa
+C 0x43D3 C051 bit 3: el rebote al ser tocado...
+C 0x43DA ...es un salto obligado (C050 = boton)...
+C 0x43DF ...en la direccion que llevaba
+C 0x43E5 bit 2: cae
+C 0x43ED bit 4: sube
+C 0x43F2 el salto (p00:45FD) y su arco (p00:459A)
+C 0x43F8 la postura y el impulso (p00:44B6)
+C 0x43FB andar: la direccion de C04D
+C 0x43FE el arma: elegirla, dispararla y su postura
+C 0x4401 C051 bit 1 (agarrado) se borra cada cuadro: quien agarra lo vuelve a poner
+C 0x4409 los sprites de Lupin en su sitio (p01:6E69)
+C 0x4410 tocado (bit 0): el parpadeo
+L 0x4418 parpadeo
+B 0x4418 Lupin tocado: parpadea (C059 bit 0, a cuadros alternos la Y E0 lo saca de la pantalla). La primera
+B 0x4418 vez (C059 bit 7 a 0) quita una vida y pone 80 cuadros (C09B) de invulnerabilidad; al acabar,
+B 0x4418 C051 y C059 vuelven a 0.
+C 0x4418 C038 = 0 (Lupin)
+C 0x4420 su patron 0
+C 0x4424 la invulnerabilidad (C09B) aun corre?
+C 0x442A el parpadeo: C059 bit 0 cambia cada cuadro...
+C 0x4432 ...con el bit 7 puesto (ya se quito la vida)
+C 0x4439 en los cuadros impares la Y del patron a E0: no se ve
+L 0x443F quita_vida
+C 0x443F ya se quito la vida: ha acabado la invulnerabilidad
+C 0x4446 80 cuadros de invulnerabilidad
+C 0x444B una vida menos...
+C 0x4452 ...borra su corazon del marcador
+C 0x4455 la musica 19h (el golpe)
+L 0x4461 fin_parpadeo
+C 0x4461 C051 = 0 y C059 = 0: otra vez normal
+L 0x4473 cae
+B 0x4473 C051 bit 2: Lupin cae 4 puntos por cuadro hasta salir por abajo; entonces C013 = 3 (p00:48D5).
+C 0x4473 Y + 4
+L 0x4478 sube_o_baja
+C 0x447B sus sprites en su sitio
+C 0x447E se ha salido de la pantalla?
+C 0x4482 si: C051 = 0 y C013 = 3, la caida (p00:4842)
+L 0x448C sube
+C 0x448C C051 bit 4: Y - 4 cada cuadro
+L 0x4493 mira_vidas
+B 0x4493 Sin vidas (C07F = 0): GAME OVER (p02:8AF0) y vuelta al principio sin el titulo (C0B9 = 10h). Con
+B 0x4493 la clave de la pausa puesta (C0DD bit 1, p02:8E12) las vidas vuelven a 8.
+C 0x4493 quedan vidas?
+C 0x4498 la clave de la pausa: C0DD bit 1
+C 0x449F 8 vidas otra vez...
+C 0x44A4 ...y sus corazones en el marcador
+L 0x44A8 game_over
+C 0x44A8 la escena de GAME OVER (p02:8AF0)
+C 0x44AB la pila de nuevo
+C 0x44AE C0B9 = 10h: p02:8200 se salta la presentacion y va al CONTINUE
+L 0x44B6 postura
+B 0x44B6 La postura de Lupin segun el mando (p00:4534: 0 quieto, 3 derecha, 5 agachado, 7 izquierda) y su
+B 0x44B6 impulso: C00C cuenta los cuadros andando en la misma direccion (lo que sume p00:452B, hasta 28h;
+B 0x44B6 desde 17 corre, p00:46F5) y C00D el derrape al parar o dar la vuelta corriendo (C00C / 2 cuadros).
+C 0x44B6 la direccion del mando...
+C 0x44BE ...a postura con la tabla de p00:4534
+C 0x44C3 la misma que lleva (IY+3): sigue andando
+C 0x44C8 0: parar
+C 0x44CB 5: agacharse
+C 0x44D0 dar la vuelta despacio (C00C < 17): en el acto
+C 0x44D7 corriendo: el derrape, C00D = C00C / 2 la primera vez...
+L 0x44E0 derrapa
+C 0x44E0 ...y de dos en dos hasta 0
+L 0x44E6 da_la_vuelta
+C 0x44E6 C054 = 1: hay que cambiar los patrones de Lupin
+C 0x44EB estaba agachado (5)?
+C 0x44F2 se levanta: Y - 6
+L 0x44FA postura_nueva
+C 0x44FA la postura = la direccion del mando (C04F), tambien a C04E
+C 0x4503 C00C = 0: sin impulso
+L 0x4508 guarda_derrape
+C 0x4508 C00D = lo que quede de derrape
+C 0x450B y C04D = la postura
+L 0x4512 sigue_andando
+B 0x4512 Misma postura: C00C + la velocidad de p00:452B (0 quieto o agachado, 1 andando), hasta 28h.
+C 0x4519 la de esta direccion
+C 0x451A C00C + eso...
+C 0x451E ...mientras no pase de 28h
+C 0x4525 sin derrape
+L 0x453D para
+C 0x453D despacio (C00C < 17): para en el acto
+C 0x4544 corriendo: el derrape, C00D = C00C / 2 la primera vez
+L 0x4550 parado
+C 0x4550 C054 = 1: cambiar los patrones
+C 0x4555 estaba agachado: se levanta 6 puntos
+L 0x4564 quieto
+C 0x4564 postura 0, C00C = C00D = 0
+L 0x456F derrapando
+C 0x456F C00D = el derrape que queda; C04D = la postura
+L 0x4579 agacharse
+B 0x4579 Agacharse (direccion 5, abajo): sin saltar, postura 5, sin impulso y la Y 6 puntos mas abajo.
+C 0x4579 saltando (C053 <> 0): no
+C 0x457E postura 5: agachado
+C 0x4582 C054 = 1
+C 0x4587 C00C = 0
+C 0x458B Y + 6
+L 0x4594 mitad_c00c
+C 0x4594 A = C00C / 2
+L 0x459A salto
+B 0x459A El salto, segun la fase de C053 (tabla de p00:45AC): 0 en el suelo (p00:466A), 1 sube con el boton
+B 0x459A pulsado (45B6), 2 sigue subiendo y frena (4697), 3 cae (461C), 4 espera a soltar el boton (46AD).
+B 0x459A C00E es el cuadro dentro de la fase. Con C0DD bit 0 (nadie lo pone: restos de pruebas) Lupin se
+B 0x459A mueve sin mirar paredes (p01:6BE8).
+C 0x459A C0DD bit 0: el modo de pruebas que nadie enciende
+C 0x45A2 la fase del salto
+L 0x45B6 salto_sube
+B 0x45B6 C053 = 1: sube mientras se tenga el boton, lo que diga p00:46B8 para el cuadro C00E; al soltarlo o
+B 0x45B6 a los 14 cuadros pasa a la fase 2 con C00E = 12.
+C 0x45B6 se ha soltado el boton: a la fase 2
+C 0x45BD C00E + 1
+C 0x45C4 a partir de 14 cuadros, la fase 2
+L 0x45C8 salto_paso
+C 0x45C8 lo que sube en este cuadro (p00:46B8)
+C 0x45D2 Y - eso
+C 0x45D8 choca con el techo? (p01:6F60: Z = si)
+C 0x45DF choca: la cabeza justo bajo el techo (Y - 7 multiplo de 8)...
+C 0x45E6 ...ya pegada: a caer (p00:46A3)
+L 0x45EA salto_y
+C 0x45EA Y - lo que toque
+L 0x45F2 a_fase2
+C 0x45F2 C053 = 2 y C00E = 12
+L 0x45FD mira_si_cae
+B 0x45FD En el suelo, quieto o andando: si debajo no hay suelo (p00:4755 con p00:46D2), a caer (C053 = 3).
+B 0x45FD Agarrado (C051 bit 1), saltando o agachado no se mira.
+C 0x45FD agarrado: no
+C 0x4603 ya en un salto
+C 0x4609 agachado: no
+C 0x460F suelo justo debajo? (p00:4755, Z = si)
+C 0x4616 no: C053 = 3, a caer
+L 0x461C salto_cae
+B 0x461C C053 = 3: cae con la velocidad de p00:46D1 para el cuadro C00E (hasta 20) hasta tocar suelo.
+B 0x461C Agarrado, se queda donde este (C053 = 0).
+C 0x461C agarrado: se acaba
+C 0x4624 C00E + 1 hasta 20
+C 0x462F lo que baja en este cuadro
+C 0x4636 suelo? (Z: justo encima: aterriza)
+C 0x463B Y + lo que baja (o lo que falte para pegarse al suelo)
+C 0x463F entre B8h y C7h: se ha caido por abajo (p00:4731, C013 = 3)
+L 0x4648 pon_y
+C 0x4648 la Y nueva
+L 0x464C aterriza
+C 0x464C C053 = 4 (espera a soltar el boton), C00E = 0
+C 0x4656 C054 = 1: cambiar los patrones
+C 0x465B la postura de antes del salto (C04E)
+C 0x4661 C051 bit 3 (el rebote) a 0
+L 0x466A salta
+B 0x466A C053 = 0: con el boton A (C050 bit 0) empieza el salto: C053 = 1 y C00E = 0, o FF si va
+B 0x466A corriendo (C00C = 40): un cuadro mas de subida.
+C 0x466A el boton A?
+C 0x4670 C053 = 1: sube
+C 0x4675 C00E = 0, o FF si va corriendo al maximo
+C 0x4683 C054 = 1
+C 0x4688 agachado: se levanta 6 puntos
+L 0x4697 salto_frena
+B 0x4697 C053 = 2: sigue con la tabla de p00:46B8 (C00E hasta 21); luego, a caer.
+C 0x4697 C00E + 1
+C 0x469E menos de 22: sigue subiendo con la tabla
+L 0x46A3 a_caer
+C 0x46A3 C00E = 0 y C053 = 3: cae
+L 0x46AD espera_soltar
+C 0x46AD C053 = 4 hasta soltar el boton
+L 0x46B3 salto_cero
+C 0x46B3 C053 = 0: en el suelo
+L 0x46EA anda
+B 0x46EA Andar: el paso de la direccion (p00:4743, la palabra de cada direccion: H = dX, L = 0) si no choca
+B 0x46EA (p01:6F60); corriendo (C00C >= 17 sin derrape) el paso es doble.
+B 0x46EA Al llegar a un borde de la pantalla, C013 pide la habitacion de al lado (1 izquierda, 2 derecha)
+B 0x46EA o la caida (3).
+C 0x46EA la direccion
+C 0x46EF H = dX (1 a la derecha, -1 a la izquierda)
+C 0x46F5 corriendo (C00C >= 17) y sin derrape (C00D = 0): el paso doble
+L 0x4709 paso
+C 0x4709 X + dX
+C 0x470D a partir de F8h: se ha salido por la izquierda
+C 0x4712 de F0h a F7h: por la derecha
+C 0x4717 choca? (p01:6F60, Z = si)
+C 0x4723 choca: sin impulso (C00C = 0) y no se mueve
+L 0x4729 pon_x
+C 0x4729 la X nueva
+L 0x4731 sale_abajo
+C 0x4731 C013 = 3: se cae de la habitacion
+L 0x4737 sale_izquierda
+C 0x4737 C013 = 1: la habitacion de la izquierda
+L 0x473D sale_derecha
+C 0x473D C013 = 2: la de la derecha
+L 0x4755 mira_suelo
+B 0x4755 Mira el suelo con la Y + (HL) (p01:6F60). Libre: NZ y C = (HL). Choca: C = lo que falta para que
+B 0x4755 Lupin quede justo encima (7 - Y & 7), con Z si ya lo esta.
+C 0x4756 la Y + lo de la tabla
+C 0x475D con la X de ahora
+C 0x4767 choca: C = 7 - (Y & 7); Z si es 0
+L 0x4772 no_cabe
+C 0x4772 libre: C = el byte de la tabla, NZ
+L 0x4775 turno_nada
+C 0x4775 el turno 2 no hace nada
+L 0x4776 arma
+B 0x4776 El chicle: su fase (p00:5DAF) y, si su cuadro cambio (C054 = 1), sus patrones al hueco 1.
+C 0x4779 la animacion de andar
+C 0x477C ha cambiado el cuadro del globo?
+C 0x4782 C039 = 1: el hueco del globo...
+C 0x4787 ...los del globo (C038 = el tipo del chicle)
+C 0x478A C054 = 0
+L 0x478F paso_anda
+B 0x478F La animacion de andar: con Lupin a la vista y sin usar el arma (C056 < 7 y C043 <> 3), C05D
+B 0x478F cuenta los pasos y cada dos mueve la Y un punto arriba y abajo (el balanceo).
+C 0x478F fuera de la pantalla: nada
+C 0x4795 usando el arma: nada
+C 0x479B con el arma 3: nada
+C 0x47A1 C05D + 1
+C 0x47A8 cada dos cuadros...
+C 0x47AB ...sube (Y - 2 + 1) o baja (Y + 1) segun el bit 1
+L 0x47BC pinta_habitacion
+B 0x47BC Pinta 22 filas de 32 losetas desde HL en la VRAM desde DE (0x80 por linea): cada fila se arma
+B 0x47BC en C200 (8 lineas de 128 bytes) y va de un golpe con LDIRVM.
+C 0x47BC 22 filas
+L 0x47C1 pinta_fila
+C 0x47C1 32 losetas por fila
+C 0x47C7 la fila se arma en C200
+C 0x47CA una loseta (p00:47F1)
+C 0x47CE la siguiente, 4 bytes mas alla
+C 0x47DD la fila a la VRAM (1 KB)
+C 0x47E0 DE + 400h: la siguiente fila de la VRAM
+L 0x47F1 pinta_loseta
+B 0x47F1 Copia la loseta (HL) del juego de C07B (32 bytes: 8 lineas de 4) a DE, de 0x80 en 0x80.
+C 0x47F3 BC = loseta x 32
+C 0x480A HL = C07B + eso
+C 0x480E 8 lineas
+C 0x4813 4 bytes (8 puntos)...
+C 0x4818 ...y DE a la linea siguiente (+80h)
+L 0x482B fila_a_vram
+B 0x482B Pasa la fila de C200 (400h bytes) a la VRAM en DE.
+L 0x4842 cambia_habitacion
+B 0x4842 Lo que pida C013 (tabla de p00:484C): 0 nada, 1 la habitacion de la izquierda, 2 la de la
+B 0x4842 derecha, 3 Lupin se ha caido por abajo, 4 fase superada, 5 la siguiente del laberinto de la
+B 0x4842 fase 7 (p00:48B1).
+L 0x4858 a_la_izquierda
+B 0x4858 La habitacion de la izquierda (C034 - 1; de la 1 no se sale), con Lupin en X = E8h.
+C 0x4858 C034 - 1
+C 0x4860 la 9 de la fase 7: la musica 5
+L 0x4875 entra_derecha
+C 0x4875 Lupin en el borde derecho
+C 0x487A el laberinto de la fase 7 (p00:490F)
+L 0x4880 a_la_derecha
+B 0x4880 La habitacion de la derecha (C034 + 1, hasta la ultima de p00:493F), con Lupin en X = 0.
+C 0x4880 la tabla de p00:493F: la ultima habitacion + 1 de cada fase
+C 0x488A C034 + 1
+C 0x488E pasada la ultima: no se sale
+C 0x4893 la 10 de la fase 7: la musica 7
+L 0x48A8 entra_izquierda
+C 0x48A8 Lupin en el borde izquierdo
+L 0x48B1 laberinto
+B 0x48B1 C013 = 5 (p01:6FCD, una loseta de las que llevan a otra habitacion en la fase 7): la habitacion
+B 0x48B1 siguiente, hasta la 19, con Lupin en Y = 77h y X = 10h (impares) o E0h (pares).
+C 0x48B1 C034 + 1, hasta 13h
+C 0x48BB las impares por la izquierda, las pares por la derecha
+C 0x48C6 Y = 77h
+C 0x48CB p02:8C87: C0B1 = 1, C0B2 = 0
+L 0x48D0 fase_superada
+C 0x48D0 la escena y la fase siguiente (p00:4946)
+L 0x48D5 se_cae
+B 0x48D5 Lupin se ha caido por abajo: en las fases 1-6 (y en la 7 antes de la habitacion 10) acaba en la
+B 0x48D5 celda (p00:5F6A, la fase 9); en el laberinto de la 7 vuelve a la habitacion 10.
+C 0x48D5 p00:490F: acarreo si no es el laberinto
+C 0x48DA la celda
+L 0x48DD monta_todo
+B 0x48DD Monta la habitacion nueva con la pantalla apagada: sprites fuera, el mapa y la paleta (p00:4313),
+B 0x48DD el arma del marcador, los enemigos de la habitacion, lo que cambia con el tiempo y donde vuelve
+B 0x48DD Lupin si lo tocan (C07D).
+C 0x48DD pantalla apagada
+C 0x48E0 sprites fuera
+C 0x48E3 el mapa y la paleta
+C 0x48E6 el arma elegida en el marcador
+C 0x48E9 C013 = 0: hecho
+C 0x48EE las variables de los enemigos a 0
+C 0x48F1 los 5 tipos de enemigo de la habitacion (C046)
+C 0x48F4 pantalla encendida
+C 0x48F7 el temporizador de la habitacion (C0A3)
+C 0x48FA C102 = 0
+C 0x48FD la fase 7: lo que cambia con el tiempo
+C 0x4900 C07D = donde entra Lupin
+C 0x4908 C0DE = C035
+L 0x490E nada
+C 0x490E C013 = 0: nada
+L 0x490F laberinto_fase7
+B 0x490F En la fase 7, de la habitacion 10 en adelante (el laberinto), salir por un lado devuelve a la 10
+B 0x490F con Lupin en Y = 7Fh, X = 0. Vuelve con acarreo si no es el laberinto (fases 1-6 o habitacion < 10).
+C 0x490F solo la fase 7 (con acarreo en las anteriores)
+C 0x4915 antes de la 10: acarreo
+C 0x491B p02:8C87
+C 0x491E C034 = 10
+C 0x4923 Y = 7Fh, X = 0
+C 0x492A sin acarreo
+L 0x492C fase7_tiempo
+B 0x492C En la fase 7, de la habitacion 3 a la 8, prepara lo que cambia con el tiempo (p02:8BF4).
+L 0x4946 siguiente_fase
+B 0x4946 Fase superada: la escena del final de la fase (p02:82F7 con C0B9 = 2 x fase + 4), la VRAM y el mapa
+B 0x4946 a 0, C036 + 1, el marcador, la musica y Lupin en la habitacion 1, X = Y = 0.
+C 0x4946 sprites fuera...
+C 0x4949 ...tambien en la VRAM
+C 0x494C C0B9 = 2 x fase + 4: la escena de esta fase
+C 0x4955 la escena (p02:82F7)
+C 0x4958 calla la musica
+C 0x4960 la VRAM 0000-5FFF a 0
+C 0x496A C600-CBFF a 0
+C 0x4978 la fase siguiente
+C 0x497F el marcador
+C 0x4982 su musica
+C 0x4985 Lupin en Y = 0, X = 0
+C 0x498C C034 = 1, C035 = 0
+L 0x4994 c102_cero
+C 0x4994 C102 = 0
+L 0x4999 musica_fase
+B 0x4999 La musica de la fase (p00:49C8, una por fase); en la fase 7 desde la habitacion 9, la 7; en la celda
+B 0x4999 (fase 9) la de la fase de la que se vino (C007).
+C 0x4999 el banco 3
+C 0x49A5 la 7 desde la habitacion 9
+C 0x49B3 la celda: la fase de antes
+C 0x49B6 la de p00:49C8
+C 0x49BE a sonar (A006)
+L 0x49D2 limpia_enemigos
+B 0x49D2 Las 30 variables de los enemigos (C014-C031) y C056 a 0.
+L 0x49E1 enemigos_habitacion
+B 0x49E1 Los 5 tipos de enemigo de la habitacion: la palabra de la fase en p01:7A20, 5 bytes por
+B 0x49E1 habitacion (FF: nadie), a C046.
+C 0x49EA C034 x 5
+C 0x49F5 a C046
+L 0x49FE cuadro_lupin
+B 0x49FE El cuadro de Lupin: C04D = el lado (p00:4A39 con la ultima direccion, C04E: 0 derecha, 1 izquierda)
+B 0x49FE + 2 si esta en el aire o agachado. Si hay que redibujarlo (C054), sus patrones a la VRAM.
+C 0x4A00 en un salto: + 2
+C 0x4A0A agachado: + 2
+C 0x4A13 el lado, de p00:4A39
+C 0x4A24 hay que redibujarlo?
+C 0x4A2A C055 = 0 y C054 = 0
+C 0x4A31 C05C = FF: el contador de pasos
+C 0x4A35 los patrones a la VRAM (p01:6D6E)
+L 0x4A42 pasos
+B 0x4A42 Andando (C04D = 0 o 1, con postura), cada 4 cuadros el paso siguiente: 2, 1, 3, 1 (p00:4A70).
+C 0x4A42 en el aire o agachado: no
+C 0x4A48 quieto: no
+C 0x4A4D C05C + 1
+C 0x4A55 cada 4
+C 0x4A58 (C05C / 4) & 3...
+C 0x4A5F ...en p00:4A70
+C 0x4A69 el cuadro
+L 0x4A74 toca
+B 0x4A74 El enemigo de IY (caja BC) toca a Lupin o a su arma? Z: nada. Acarreo: toca a Lupin (si no
+B 0x4A74 parpadea). NZ sin acarreo: le da el arma (C118, caja 0F0F).
+C 0x4A74 Lupin tocado (parpadeando): solo el arma
+C 0x4A7B IX = Lupin, su caja (0E1Eh)
+C 0x4A82 se tocan en X? (p00:5D3E)
+C 0x4A88 y en Y? (p00:5D5D)
+C 0x4A8E toca a Lupin
+L 0x4A90 toca_arma
+C 0x4A90 el arma no esta en marcha (C056 >= 7): nada
+C 0x4A97 el disparo de C118 fuera: nada
+C 0x4A9E IX = el disparo, su caja
+L 0x4AAF nada_toca
+C 0x4AAF Z: nada
+L 0x4AB1 espejo
+B 0x4AB1 Los 155 patrones de sprite del banco 15 (las palabras de A000), en espejo, a la RAM D000-E35F
+B 0x4AB1 (32 bytes cada uno, p01:7059): los cuadros mirando a la izquierda salen de aqui (p01:78E0).
+C 0x4AB1 el banco 15
+C 0x4AB6 a D000
+C 0x4ABF la palabra de A000: el patron
+C 0x4AC8 en espejo (p01:7059)
+C 0x4ACB el siguiente, 32 bytes mas alla
+C 0x4AD3 hasta 9Bh
+L 0x4AD9 turno_enemigos
+B 0x4AD9 El turno 1: los enemigos de la habitacion (p00:4B08) y los atributos a la VRAM.
+C 0x4AD9 C05E: los cuadros de los enemigos
+L 0x4AE7 aparece
+B 0x4AE7 Un enemigo que aun no esta (Y = E0): si la habitacion lo pide (p00:5CA9), sale donde diga
+B 0x4AE7 p00:5C35 con sus patrones.
+C 0x4AEF toca salir? (p00:5CA9, NZ: aun no)
+C 0x4AF7 sus patrones y colores
+C 0x4AFA donde sale (p00:5C35)
+C 0x4AFD su patron
+C 0x4B00 sus sprites en su sitio
+L 0x4B08 enemigos
+B 0x4B08 Los 5 enemigos de C046 (FF: se acaba la lista): IY recorre sus sprites desde C120, C039 su hueco
+B 0x4B08 de patrones (desde el 2), C089 su byte de estado (desde C028) y C014 cual es (0-4).
+C 0x4B08 los tipos de la habitacion
+C 0x4B0C sus sprites
+C 0x4B10 su byte de estado
+C 0x4B17 el hueco de patrones 2 (0 y 1 son de Lupin)
+L 0x4B20 enemigo
+C 0x4B20 el tipo
+C 0x4B26 FF: se acabo
+C 0x4B28 IY+3 >= F0: estallando
+C 0x4B30 el bit 7: ya muerto
+C 0x4B37 Y = E0: aun no ha salido
+C 0x4B43 lo que haga su tipo (p00:4C72)
+L 0x4B4A siguiente_enemigo
+C 0x4B4A el siguiente tipo
+C 0x4B4F cuantos sprites lleva el tipo (p00:5B04)...
+C 0x4B5A ...x 4 bytes
+C 0x4B5E IY al siguiente
+C 0x4B61 C039 + los sprites: el siguiente hueco de patrones
+C 0x4B68 C014 + 1
+C 0x4B6F C089 + 1
+L 0x4B7A estalla
+B 0x4B7A El enemigo estalla (IY+3 de F0 a F6, un cuadro de cada dos de C05E) con el tipo de sprite 27h;
+B 0x4B7A al acabar suelta su recarga (p00:4BBB) y desaparece.
+C 0x4B7A el cuadro de la explosion
+C 0x4B7F en los cuadros impares no avanza
+C 0x4B8A el siguiente cuadro
+C 0x4B8E ya ha acabado (F7)
+C 0x4B95 el tipo 27h (la explosion)...
+C 0x4BA1 ...y vuelve el del enemigo
+L 0x4BAA ya_estallo
+C 0x4BAA suelta la recarga
+C 0x4BAD fuera de la pantalla, para siempre (IY+3 = E0)
+C 0x4BB5 el temporizador de la habitacion
+L 0x4BBB suelta_recarga
+B 0x4BBB Si el hueco de la recarga (C17C) esta libre, deja en el sitio del enemigo la recarga de su tipo
+B 0x4BBB (p00:4C08: 1, 2 o 3, el arma) durante 300 cuadros (C0A7; la recoge p01:6B78).
+C 0x4BBB ocupado: nada
+C 0x4BC1 Y y X del enemigo
+C 0x4BCD el patron 7Ch
+C 0x4BD2 guarda C038/C039
+C 0x4BD7 el hueco de patrones 19h
+C 0x4BE2 la recarga de su tipo (p00:4C08) a C17F...
+C 0x4BEA ...y su sprite (18h + recarga)
+C 0x4BEF el cuadro 3
+C 0x4BFB repone C038/C039
+C 0x4C00 300 cuadros
+L 0x4C23 muere_15
+B 0x4C23 El enemigo muere con el sonido 15h (p00:4C2F con el 16h): empieza a estallar (IY+3 = F0).
+L 0x4C2F muere_16
+L 0x4C39 empieza_estallar
+C 0x4C39 sus sprites fuera (p00:5AE5) sin perder la posicion
+C 0x4C52 IY+3 = F0: el primer cuadro de la explosion
+C 0x4C5A el tipo 27h
+C 0x4C68 sus patrones a la VRAM
+L 0x4C72 ai
+B 0x4C72 Lo que hace cada tipo de enemigo: la tabla de p00:4C7C, una rutina por tipo (C038 = 0-17h).
+L 0x4CAD tipo23_losa
+B 0x4CAD Tipo 23 (17h, la losa de piedra, una de las siete Rosetas): si Lupin la toca, fase superada
+B 0x4CAD (C013 = 4, musica 1Bh); en la fase 7, el final (p00:5ACF). Si le da el arma, el arma vuelve.
+C 0x4CB0 toca? (p00:4A74)
+C 0x4CB4 la toca el arma
+C 0x4CB6 en la fase 7: el final
+C 0x4CBE la musica 1Bh...
+C 0x4CC8 ...y C013 = 4: fase superada
+L 0x4CCE losa_arma
+C 0x4CCE el sonido 0Eh y el arma vuelve
+L 0x4CDB tipo1_ave
+B 0x4CDB Tipos 1, 20 y 21 (el pajaro, la llama, la gota): va y viene (p00:57A3 con el paso de p00:5BEF) y
+B 0x4CDB cae al suelo (p00:4755). El arma 0 lo atonta (al segundo golpe se queda quieto y acaba
+B 0x4CDB estallando); las armas 1 y 2 lo matan.
+C 0x4CDB recien salido (E0): mirando a la derecha (3)
+L 0x4CE6 ave_cae
+C 0x4CE6 suelo debajo? (p00:4755 con la tabla de p00:4CAC)
+C 0x4CEE no: Y + 8
+C 0x4CF6 C05A = 2: avisa a los que esperan este suceso (p00:5CD8)
+L 0x4CFB ave_anda
+C 0x4CFB atontado (C0A9 corre): no se mueve
+C 0x4D01 su byte de estado: los golpes recibidos
+C 0x4D06 menos de 2: anda
+C 0x4D0A C020 + 1: los cuadros atontado...
+C 0x4D11 a los 4, otra vez normal (p00:4D84)
+C 0x4D15 a los 2, atontado de nuevo (p00:4D55)
+L 0x4D19 ave_paso
+C 0x4D19 un paso (p00:57A3, 2 puntos); fuera de la pantalla: desaparece
+C 0x4D22 la animacion
+C 0x4D25 sus sprites en su sitio
+L 0x4D28 ave_toca
+C 0x4D28 se da la vuelta si se cruza con otro (p00:4DB3)
+C 0x4D2B toca? (caja 0E0Eh)
+C 0x4D32 a Lupin: lo hiere (p00:4D76)
+C 0x4D34 el arma: segun cual (C043)
+C 0x4D37 la 2: estalla
+C 0x4D3C la 1: estalla y el arma vuelve
+C 0x4D40 la 0: el arma vuelve...
+C 0x4D43 ...y lo atonta
+C 0x4D46 un golpe mas en su estado
+C 0x4D4B el sonido 13h
+L 0x4D55 atonta
+B 0x4D55 Atontado: 4 cuadros quieto (C0A9) y su patron en la VRAM a 9 (BIGFIL de 7480h, 16 bytes: los
+B 0x4D55 colores del primer enemigo).
+C 0x4D55 C0A9 = 4
+C 0x4D5A los colores a 9
+L 0x4D6A muere
+C 0x4D6A su estado a 0, estalla (p00:4C23) y el arma vuelve
+L 0x4D76 hiere_y_gira
+C 0x4D76 Lupin herido (p00:4D8C)
+L 0x4D79 gira
+C 0x4D79 la direccion contraria (+4)
+L 0x4D84 despierta
+C 0x4D84 su estado a 0 y C020 = 0...
+C 0x4D89 ...y estalla
+L 0x4D8C hiere_lupin
+B 0x4D8C Lupin herido (si no lo estaba ya): C051 = 9 (tocado y rebote), un salto (C053 = 1, C00E = 0)
+B 0x4D8C en la direccion del enemigo, o en la contraria a la que mira Lupin si el enemigo no tiene.
+C 0x4D8C ya tocado o algo (menos el bit de agarrado): nada
+C 0x4D92 C051 = 9: tocado (bit 0) y rebote (bit 3)
+C 0x4D97 C053 = 1: salto
+C 0x4D9C C00E = 0
+C 0x4DA1 la direccion del enemigo...
+C 0x4DA8 ...o la de Lupin + 4
+C 0x4DAF a la postura de Lupin (C103)
+L 0x4DB3 cruce
+B 0x4DB3 Si el enemigo de IY se cruza con el de 8 bytes mas alla (cajas 0E0E y 0E1E), se da la vuelta.
+L 0x4DD0 tipo8_mujer_roja
+B 0x4DD0 Tipo 8 (la mujer de rojo): corre a la izquierda (7) con el paso de p00:5BEF; si toca a Lupin le quita
+B 0x4DD0 la mitad del dinero (C05F, C061 y C063) una vez (C01C = 1); al salir por el borde desaparece.
+C 0x4DD0 siempre a la izquierda
+C 0x4DD5 un paso; fuera de la pantalla: se va
+C 0x4DDD ya pegada (C01C): solo la animacion
+C 0x4DE3 toca? (caja 0E1Eh)
+C 0x4DED toca a Lupin: el sonido 19h...
+C 0x4DF7 ...y el dinero (C05F, C061, C063) a la mitad
+C 0x4E15 C01C = 1: ya ha robado
+C 0x4E1A el dinero en el marcador
+L 0x4E1D mujer_roja_anima
+L 0x4E24 se_va
+C 0x4E24 bit 7 del tipo: ya no vuelve a salir
+C 0x4E29 sus sprites fuera
+L 0x4E2F tipo12_mujer
+B 0x4E2F Tipo 12 (la mujer de rosa que se convierte en ninja azul): sus 5 fases en C01C (tabla de p00:4E3B):
+B 0x4E2F 0 espera a Lupin, 1 se queda quieta (32 cuadros), 2 cambia, 3 ninja que ataca, 4 se va.
+L 0x4E45 mujer_espera
+C 0x4E45 Lupin a menos de 40h en X?
+C 0x4E51 toca?
+C 0x4E5D le da el arma: el sonido 13h
+L 0x4E65 mujer_para
+C 0x4E65 la direccion 1 y el cuadro 0
+C 0x4E71 C01C = 1, 32 cuadros (C01D)
+L 0x4E7C mujer_quieta
+C 0x4E7C un paso con la tabla de p00:5BDD
+C 0x4E85 C01D - 1
+C 0x4E8E toca?
+L 0x4E9B mujer_cambia
+C 0x4E9B ya en la fase 2?
+C 0x4EA2 C01C = 2 y el sonido 13h
+C 0x4EB1 la direccion 2: el ninja
+C 0x4EBE C0A3 = 4
+L 0x4EC4 ninja_aparece
+C 0x4EC4 espera a que C0A3 llegue a 0
+C 0x4EC9 la direccion 2, el cuadro 1
+C 0x4ED6 C0A3 = 4, mirando a la izquierda (7), C01C = 3
+L 0x4EE6 ninja
+C 0x4EE6 C0A3 aun corre: solo mira si toca
+C 0x4EEC suelo?
+C 0x4EF4 no: Y + 4
+L 0x4EFC ninja_paso
+C 0x4EFC un paso; fuera de la pantalla: se va
+C 0x4F08 la direccion 3 (el ninja corriendo)
+L 0x4F10 ninja_toca
+C 0x4F17 a Lupin: herido
+C 0x4F1A el arma: vuelve y el ninja pasa a la fase 4
+L 0x4F23 ninja_fuera
+C 0x4F23 ya no vuelve (bit 7) y sus sprites fuera
+L 0x4F2E ninja_cae
+C 0x4F2E Y + 4 y fuera si sale de la pantalla
+L 0x4F3F tipo14_bola
+B 0x4F3F Tipo 14 (la bola de fuego): baja (direccion 3 con la tabla de p00:5BEF) y desaparece al tocar
+B 0x4F3F suelo o la pantalla; si toca a Lupin, lo hiere; solo el arma 2 la rompe.
+C 0x4F4C se ha salido: fuera
+L 0x4F50 bola_toca
+C 0x4F57 a Lupin: herido (y la bola fuera)
+C 0x4F5E el arma 2: estalla
+L 0x4F67 tipo15_forzudo
+B 0x4F67 Tipo 15 (el forzudo): anda hacia Lupin; cuando lo alcanza lo agarra (C051 = 1) y lo lanza por el
+B 0x4F67 aire hacia el otro lado (p00:4FD5, el sprite de C110). El arma 1 o la 2 lo dejan parado (el estado
+B 0x4F67 30h, cae y desaparece); el arma 0 solo si le da en las piernas (la Y del disparo >= la suya + 6).
+C 0x4F67 recien salido: mirando a la izquierda (7)
+C 0x4F72 30h: parado por el arma
+C 0x4F77 lanzando a Lupin (C0AB corre)
+C 0x4F7D el sprite de Lupin lanzado (C110) fuera
+C 0x4F81 se vuelve hacia Lupin (p00:507C)
+C 0x4F84 el bit 4: va a lanzar
+C 0x4F8F un paso; fuera de la pantalla: se va
+C 0x4F96 ha girado?
+C 0x4F9C el lado: 0 derecha, 1 izquierda
+L 0x4FA8 forzudo_anima
+L 0x4FAE forzudo_toca
+C 0x4FAE toca? (caja 171Eh, mas grande)
+C 0x4FB7 a Lupin: lo agarra y lo empuja hacia el lado del forzudo (p00:57A3 con IY = Lupin)
+C 0x4FCF C051 = 1: tocado
+L 0x4FD5 lanza
+C 0x4FD5 el cuadro de lanzar (bit 1 de la direccion)
+C 0x4FDD a un lado o al otro: X + 16 o - 16...
+C 0x4FE8 ...el sprite de C110 en la mano
+C 0x4FFC C0AB = 4
+L 0x5002 forzudo_arma
+C 0x5002 el arma 1: se para (30h)
+C 0x5009 el arma 2: tambien
+C 0x500D el arma 0: solo si el disparo va por debajo de su Y + 6
+L 0x501A forzudo_pegado
+C 0x501A estado 30h y el sonido 17h
+L 0x503A forzudo_rebota
+C 0x503A el sonido 0Eh y el arma vuelve
+L 0x5047 forzudo_parado
+C 0x5047 Y + 4 (cae) y el sprite de la mano fuera
+C 0x5056 fuera de la pantalla: se va
+L 0x5065 gira_y_lado
+C 0x5065 la direccion contraria y el lado (0/1) a C04D
+L 0x507C mira_a_lupin
+B 0x507C Vuelve al enemigo hacia Lupin (si estan a la misma altura) y le pone el lado y la direccion.
+C 0x5080 a la misma Y que Lupin: p00:50AE
+C 0x5089 suelo?
+C 0x5097 no: gira
+L 0x50AE mira_x
+B 0x50AE A la misma altura: mira hacia Lupin; si esta a menos de 18h, el bit 4 (va a agarrarlo).
+L 0x50DF tipo16_poli
+B 0x50DF Tipo 16 (el policia de azul): sus fases en C01E (tabla de p00:50F4): 0 anda hacia Lupin, 1 salta,
+B 0x50DF 2 cae, 3 lo atrapa, 4 atontado, 5 se cae.
+C 0x50DF recien salido: mirando a la izquierda
+L 0x5100 poli_anda
+C 0x5100 hacia Lupin (p00:5280)
+C 0x5118 atontado: no se mueve
+C 0x511F un paso hacia su direccion
+C 0x5128 fuera de la pantalla?
+C 0x512F choca con algo delante?
+C 0x5135 si: C01E = 1, a saltarlo
+L 0x5140 poli_pos
+C 0x514A suelo?
+C 0x5152 no: C01E = 2, a caer
+C 0x515C mirando a la derecha: C05A = 1 (avisa)
+L 0x5165 poli_anima
+L 0x5168 poli_toca
+C 0x5170 su segundo sprite
+C 0x5175 atrapa a Lupin? (p00:54D9)
+C 0x517A no
+C 0x5180 lo atrapa: C01E = 3
+C 0x5187 la direccion + 10h
+C 0x5199 el cuadro de atrapar
+C 0x51A3 el sonido 0Fh
+C 0x51AD C0AB = 8
+L 0x51B2 poli_golpe
+C 0x51B9 toca a Lupin: lo hiere
+C 0x51BC el arma: C01E = 4 (atontado) y el sonido 17h
+L 0x51D4 poli_fuera
+C 0x51D4 ya no vuelve y C01C = 8
+L 0x51ED poli_salta
+C 0x51ED C01F + 1, hasta 17
+C 0x51FB sube con la tabla del salto de Lupin (p00:46B8)
+L 0x5215 poli_fin_fase
+C 0x5215 C01E = 0
+L 0x521C poli_cae
+C 0x521C C01F + 1, hasta 17
+C 0x5227 baja con la tabla p00:46D1
+L 0x524B poli_aterriza
+C 0x524B C09F = 8
+L 0x5252 poli_atrapa
+C 0x5252 aun lanzando: nada
+C 0x5259 C01E = 0 y el cuadro 0
+C 0x5265 C01E = 5
+L 0x526D poli_baja
+C 0x526D Y + 4
+L 0x5278 poli_otra
+C 0x5278 C05B = 1
+L 0x5280 hacia_lupin
+B 0x5280 La direccion hacia Lupin en X: 3 (derecha) o 7 (izquierda), 0 si esta a menos de 40h (bit 7 de la
+B 0x5280 direccion: ya decidido); C05B = 1 si esta al otro lado.
+L 0x52B2 tipo2_buho
+B 0x52B2 Tipo 2 (el buho): vuela en diagonal rebotando en las paredes (p00:52FC: dos direcciones a la vez, con
+B 0x52B2 la tabla de p00:534A), hiere a Lupin al tocarlo (y lo tira) y muere con cualquier arma.
+C 0x52B2 recien salido: direccion 3
+C 0x52BD un paso; si se sale de la pantalla, fuera
+C 0x52C2 la animacion del aleteo
+C 0x52CE toca?
+C 0x52D9 le da el arma
+C 0x52DC toca a Lupin: C051 = 5 (tocado y cae) y el buho estalla
+L 0x52E4 buho_arma
+C 0x52E4 el arma 2: estalla con un sonido; las otras, con el otro
+L 0x52EF buho_fuera
+C 0x52EF X = E0: fuera, 60 cuadros (C0A3) hasta el siguiente
+L 0x52FC buho_rebote
+B 0x52FC El paso en diagonal: prueba la direccion y la de 90 grados al lado; segun cual choque (C004 bits
+B 0x52FC 0 y 1) gira 90 grados a un lado o al otro (tabla de p00:534A).
+C 0x531A C004 bit 0: choca de frente
+C 0x531D la direccion - 2 (90 grados a la izquierda)
+C 0x5338 choca tambien: C004 bit 1
+C 0x5340 segun C004, la tabla de p00:534A
+L 0x5352 gira_izq
+C 0x5352 direccion - 2
+L 0x535C sigue_recto
+L 0x535D gira_der
+C 0x535D direccion + 2 hasta que no choque
+L 0x5374 tipo13_trineo
+B 0x5374 Tipo 13 (el de azul en el trineo): baja deslizandose; si toca a Lupin, lo hiere; el arma 2 lo mata
+B 0x5374 y las otras lo frenan; a los 5 golpes estalla. Cuando choca, para y luego sube y vuelve.
+C 0x5374 recien salido: direccion 0
+C 0x537F toca? (caja 0E1Fh)
+C 0x538B a Lupin
+C 0x538E el arma 1: estalla
+C 0x5396 el arma 2: estalla con el otro sonido
+C 0x539B el arma 0: un golpe mas en su estado
+C 0x53A1 a los 5: estalla
+C 0x53A6 el sonido 14h
+C 0x53B0 el arma vuelve
+C 0x53B3 Y - 16: el golpe lo echa atras
+C 0x53BB direccion 3
+C 0x53C5 C01C = 4
+L 0x53CC trineo_fuera
+L 0x53D7 trineo_muere
+C 0x53D7 estado a 0 y estalla
+L 0x53DF trineo_mueve
+C 0x53DF C01D = 0
+C 0x53E3 parado (direccion 0): baja
+C 0x53E9 C01C - 1
+L 0x540C trineo_para
+L 0x5410 trineo_paso
+C 0x5413 un paso; fuera de la pantalla: se va
+C 0x541B suelo?
+C 0x5420 no: Y + 4
+L 0x5428 trineo_toca
+C 0x542E C0AD: el tiempo hasta que vuelve a atrapar
+C 0x5437 el segundo sprite (IY+12)
+C 0x543F atrapa a Lupin? (p00:54D9)
+C 0x5447 si: 120 cuadros
+L 0x5453 empuja_lupin
+B 0x5453 Lupin delante del enemigo: se lo lleva por delante (C051 bit 1, X de Lupin = la suya - 30); al
+B 0x5453 minuto (60 cuadros de C01D), C051 = 11h y Lupin cae (p00:4C2F).
+C 0x5453 Lupin delante (su Y + 1Ch)?
+C 0x5461 no: lo hiere (p00:5D7F)
+L 0x5467 lo_lleva
+C 0x5467 C051 bit 1: agarrado
+C 0x546F Lupin 30 puntos por encima...
+C 0x5477 C01D + 1 hasta 60
+C 0x5483 C051 = 11h: tocado y sube
+L 0x548B tipo17_tiburon
+B 0x548B Tipo 17: atrapa a Lupin con su segundo sprite (p00:54D9) y lo lleva; el arma 2 lo mata, las
+B 0x548B otras lo hieren.
+C 0x5490 toca? (caja 0E1Fh)
+C 0x549B a Lupin: se lo lleva
+C 0x549E le da el arma: ya no vuelve
+C 0x54A6 la 2: estalla
+L 0x54B1 tiburon_mueve
+C 0x54B4 C0AD: el tiempo hasta que vuelve a atrapar
+C 0x54BD el segundo sprite
+C 0x54C5 atrapa?
+C 0x54CD si: 180 cuadros
+L 0x54D9 atrapa
+B 0x54D9 El sprite de IY+4 es la mano: si esta libre (Y = E0) y Lupin la toca (caja BC), la pone sobre
+B 0x54D9 Lupin (Y + 12, X, el patron + 4, 7) y C05B = 1. Si ya agarra, la mueve hacia el enemigo y la quita
+B 0x54D9 al tocarlo.
+C 0x54D9 la mano esta fuera?
+C 0x54E0 ya agarro antes: nada
+C 0x54E7 toca a Lupin?
+C 0x54F6 la mano en Lupin
+C 0x5511 C05B = 1: agarrado
+L 0x5517 mano_vuelve
+C 0x5517 C05B = 0
+C 0x551B la mano (IY+4)
+C 0x5520 toca al enemigo? (caja 0602h)
+C 0x5528 si: la mano fuera
+C 0x552C ...y si es a Lupin, herido
+C 0x552F la 2: nada
+L 0x5538 mano_arma
+C 0x5538 el sonido 0Eh y el arma vuelve
+L 0x5545 mano_paso
+C 0x5545 la mano con el tipo 14h
+C 0x554E un paso con la tabla de p00:5C01 (4 puntos)
+C 0x5556 fuera: Y = E0
+C 0x555E en la direccion 3: la mano fuera
+L 0x5569 c05b_cero
+C 0x5569 C05B = 0
+L 0x556E tipo0_nada
+C 0x556E el tipo 0 (el de Lupin) no hace nada
+L 0x5571 tipo11_seta
+B 0x5571 Tipo 11 (la seta rosa): sube un punto si no tiene suelo, anima y si toca a Lupin lo hiere; con un
+B 0x5571 arma, estalla.
+C 0x5574 suelo?
+C 0x5579 no: Y + 1
+C 0x5582 toca?
+C 0x5589 el arma: estalla
+C 0x558C Lupin: herido
+L 0x558F tipo18_seta
+B 0x558F Tipo 18 (la otra seta): anda de lado a lado (tabla de p00:5BDD) dando la vuelta en los bordes.
+C 0x558F recien salida: direccion 1
+C 0x559B un paso
+C 0x55A3 por encima de Y = 10h: gira
+L 0x55AA seta_gira
+L 0x55B4 seta_toca
+L 0x55CB seta_arma
+C 0x55CB el arma 2: estalla; las otras la matan con sonido
+L 0x55D6 tipo4_medusa
+B 0x55D6 Tipos 4 y 19 (la medusa): en su fase (C01C/IY+3 bits 4-5) baja hacia Lupin; si lo toca le
+B 0x55D6 quita un arma... (p00:56E2, el sonido 19h y C051 = 5). El arma 0 dos veces o la 1/2 la matan.
+C 0x55D6 recien salida: 20h
+C 0x55E3 toca?
+C 0x55EB nada: se mueve
+C 0x55ED a Lupin
+C 0x55EF el arma 1: estalla
+C 0x55F6 la 2: el otro
+C 0x55FB la 0: un golpe mas
+C 0x5601 al segundo, muere
+C 0x5607 el sonido 13h
+C 0x5614 la direccion 1, el cuadro 0
+L 0x5621 medusa_muere
+C 0x5621 ya no vuelve y estalla
+L 0x562C medusa_toca
+C 0x562C Lupin debajo (entre su Y + 4 y su Y + 24h)?
+C 0x563F si: le cae encima (p00:56E2)
+L 0x5644 medusa_hiere
+L 0x5649 medusa_2
+C 0x5649 ya no vuelve y estalla con el otro sonido
+L 0x5654 medusa_lado
+C 0x5654 de lado: herido (p00:5D7F)
+L 0x5657 medusa_mueve
+C 0x5657 el tipo 13h: no se mueve
+C 0x565E la fase, de IY+3 bits 4-5 (p01:7095)...
+C 0x5664 ...en la tabla de p00:566C
+L 0x5672 medusa_espera
+C 0x5678 Lupin saltando (C053 = 1)?
+C 0x567E C0A9 ya corre: nada
+C 0x5683 si: la fase 1 y C0A9 = 5
+L 0x568D medusa_sube
+C 0x568D 12 cuadros subiendo (la tabla de p00:46B8)
+C 0x5693 luego la fase 2
+L 0x5698 medusa_paso
+L 0x56AA medusa_y
+L 0x56B9 medusa_baja
+C 0x56B9 14 cuadros bajando (p00:46D1)
+C 0x56CD suelo?
+L 0x56D8 medusa_suelo
+C 0x56D8 en el suelo: fase 0 y C05A = 4 (avisa)
+L 0x56E2 cae_encima
+C 0x56E2 el sonido 19h y C051 = 5: Lupin tocado y aplastado
+L 0x56F2 tipo5_colmena
+B 0x56F2 Tipo 5 (la colmena que gotea): quieta en el techo; si Lupin pasa debajo, le hiere.
+C 0x56F2 recien salida: direccion 1
+C 0x56FE toca?
+C 0x5706 el arma: vuelve
+C 0x5709 Lupin...
+L 0x571A colmena_agarra
+C 0x571A C051 bit 1: agarrado, Lupin 29 puntos por encima
+L 0x572A colmena_paso
+C 0x572D un paso; si choca o sale...
+C 0x5732 ...o pasa de Y = 40h...
+C 0x5739 ...gira
+L 0x5743 colmena_pos
+L 0x5747 tipo3_robot
+B 0x5747 Tipo 3 (el robot): va y viene; si toca a Lupin, lo hiere; el arma 1 lo mata, la 2 tambien y la
+B 0x5747 0 tres veces.
+C 0x5747 recien salido: direccion 7
+C 0x5752 un paso; fuera: se va
+C 0x5763 toca?
+C 0x576C Lupin: herido y gira
+C 0x576F el arma 1: estalla
+C 0x5777 la 2: el otro
+C 0x577C la 0: un golpe mas
+C 0x5782 al cuarto, muere
+C 0x5788 el sonido 13h y el arma vuelve
+L 0x5798 robot_muere
+L 0x57A3 paso_enemigo
+B 0x57A3 Un paso del enemigo de IY en su direccion (IY+3) con la tabla HL (p00:5BDD de 1 punto, 5BEF de 2,
+B 0x57A3 5C01 de 4, 5C13 de 8). Si se sale de la pantalla (X > F0h o Y > D7h): acarreo. Si choca
+B 0x57A3 (p01:6F60) da la vuelta y no se mueve.
+C 0x57A3 la direccion
+C 0x57A8 B = X + dX, C = Y + dY
+C 0x57AB fuera por los lados?
+C 0x57B0 fuera por abajo?
+C 0x57B6 choca?
+C 0x57BC si: la direccion contraria (+4), conservando los bits altos
+C 0x57CD y se queda donde estaba
+L 0x57D3 pon_pos
+C 0x57D3 la posicion nueva; sin acarreo
+L 0x57DB fuera
+C 0x57DB acarreo: se ha salido
+L 0x57DD tipo6_ojos
+B 0x57DD Tipo 6 (los ojos): flota y se acerca a Lupin; al tocarlo lo agarra y lo sube 30 puntos (C051
+B 0x57DD bit 1). El arma 1 o la 2 lo matan, la 0 cinco veces.
+C 0x57DD recien salido: direccion 3
+C 0x57E8 toca?
+C 0x57F2 el arma 1: estalla
+C 0x57FA la 2: el otro
+C 0x57FF la 0: un golpe mas, al quinto muere
+L 0x581A ojos_lupin
+C 0x581A Lupin bajo el (su Y + 1Ch)?
+L 0x5832 ojos_agarra
+C 0x5832 C051 bit 1: agarrado
+C 0x583A Lupin 30 puntos por encima
+C 0x5842 segun la direccion, empuja a Lupin 2 puntos a un lado
+L 0x5857 mueve_lupin_x
+L 0x5860 ojos_hiere
+L 0x5863 ojos_mueve
+C 0x5863 direccion 5 o 1: sube o baja (p00:58D4, 58F8)
+C 0x5870 C018: cuadros parado
+C 0x5877 un paso; fuera: se va
+C 0x5886 Lupin cerca (caja 0E0E / 011E)?
+C 0x5895 si: 16 cuadros quieto (C018)
+C 0x589A C019 + 1, a los 5 gira hacia Lupin
+L 0x58B2 ojos_espera
+C 0x58C1 C018 - 1
+C 0x58C9 al acabar, gira
+L 0x58D4 ojos_baja
+C 0x58D4 cabe 16 mas abajo?
+C 0x58E3 no: direccion 1, a subir
+L 0x58E7 ojos_y
+C 0x58E7 Y + 1
+L 0x58EE ojos_cuenta
+L 0x58F8 ojos_sube
+C 0x58F8 Y - 1
+C 0x5901 al acabar: C018 = C019 = 0, direccion 7
+L 0x590D tipo9_maton
+B 0x590D Tipo 9 (el maton): va y viene; si Lupin lo toca, este lo derriba (p00:4D8C); el arma 1/2 lo
+B 0x590D matan, la 0 lo para 32 cuadros (C09D) y a la vez lo hace girar.
+C 0x590D 30h: muriendo, cae (p00:598C)
+C 0x5915 recien salido: direccion 7
+C 0x5920 parado (C09D corre): solo mira si toca
+C 0x5926 un paso con la tabla de 4 puntos
+C 0x5931 si se sale: gira y para 32 cuadros
+L 0x5940 maton_anima
+C 0x5940 el lado segun la direccion (al reves)
+C 0x5956 suelo?
+C 0x595E no: gira
+L 0x5968 maton_toca
+C 0x5968 caja 0E1Fh
+L 0x596B toca_comun
+C 0x596F Lupin: herido
+C 0x5972 el arma 2: ...
+C 0x597A el arma vuelve
+L 0x597D maton_muere
+C 0x597D el sonido 14h y el estado 30h: cae
+L 0x598C maton_cae
+C 0x598C Y + 4 hasta salir de la pantalla
+C 0x599B ya no vuelve y sus sprites fuera
+L 0x59A7 tipo10_coche
+B 0x59A7 Tipo 10 (el coche de policia): igual que el maton pero con la tabla de 1 punto y caja 1F1Fh;
+B 0x59A7 parado 8 cuadros cuando gira.
+C 0x59AE recien salido: direccion 7
+C 0x59B2 parado: solo mira si toca
+C 0x59B8 un paso
+C 0x59C0 se sale: gira
+L 0x59CA coche_anima
+L 0x59E4 coche_toca
+C 0x59E7 caja 1F1Fh
+L 0x59ED coche_parado
+C 0x59ED C0AF = 30
+L 0x5A67 tipo7_camion
+B 0x5A67 Tipo 7 (el camion LP-3): avanza a la derecha (de 3 a 7: X + 1 si no choca); si atrapa a Lupin lo
+B 0x5A67 lleva encima (C051 bit 1, Y - 30) cada dos cuadros; en la habitacion 8 para en X = 48h. Al salir
+B 0x5A67 por la derecha de la pantalla con Lupin, C013 = 2 (la habitacion siguiente).
+C 0x5A67 recien salido: direccion 3
+C 0x5A72 7 -> 0
+C 0x5A80 toca? (caja 2410h)
+C 0x5A88 Lupin encima: agarrado y 30 puntos arriba
+C 0x5A98 cada dos cuadros
+C 0x5A9F en la habitacion 8...
+C 0x5AA6 ...no pasa de X = 48h
+L 0x5AAC camion_paso
+C 0x5AAC un paso (1 punto)
+C 0x5AB2 y Lupin con el
+L 0x5AB9 camion_borde
+C 0x5AB9 en X >= C0h...
+C 0x5ABF ...C013 = 2: la habitacion de la derecha
+L 0x5AC5 tipo22_final
+B 0x5AC5 Tipo 22 (la mujer del final, en la ultima habitacion de la fase 7): si Lupin la toca, el final.
+C 0x5AC8 toca? (caja 0F10h)
+C 0x5ACC le da el arma: vuelve
+L 0x5ACF el_final
+B 0x5ACF El final: la musica 1Bh, la escena del final (p02:8730) y el cartucho empieza de nuevo (jp 4011h).
+C 0x5ACF C0B9 = 2
+C 0x5AD4 la musica 1Bh
+C 0x5ADE la escena del final (p02:8730)
+C 0x5AE1 y otra vez desde INIT
+L 0x5AE5 esconde_enemigo
+B 0x5AE5 Los sprites del enemigo (los de p00:5B04 para su tipo) a Y = E0: fuera de la pantalla.
+C 0x5AEA cuantos sprites tiene su tipo
+C 0x5AF4 Y = E0
+L 0x5B1F anima0
+C 0x5B1F C04D = 0
+L 0x5B24 anima
+B 0x5B24 Un cuadro de la animacion del enemigo cada 4 de C05E: (C05E / 4) & la mascara de su tipo
+B 0x5B24 (p00:5B4A) en la tabla 0, 1, 0, 2 (p00:5B62) a C055, y sus patrones a la VRAM.
+C 0x5B2A la mascara del tipo
+C 0x5B2F solo uno de cada 4 cuadros
+C 0x5B3E el cuadro de p00:5B62
+C 0x5B46 sus patrones a la VRAM
+L 0x5B66 temporizador_hab
+B 0x5B66 C0A3 = el tiempo de espera de la habitacion (p00:5B7A por fase, una palabra por habitacion: 20h
+B 0x5B66 en todas). Las fases 8-10 no tienen tabla: su palabra (0020h) apunta a la BIOS y se lee de alli.
+C 0x5B6F la habitacion - 1
+L 0x5BBA fuera_pantalla
+B 0x5BBA Acarreo si el sprite de IY esta fuera: X > F0h o Y > D8h.
+L 0x5BC6 desliza
+B 0x5BC6 Mueve el sprite de IY con la tabla HL en su direccion, sin mirar choques.
+L 0x5C25 paso_dir
+B 0x5C25 B = X + dX, C = Y + dY con la tabla HL (2 bytes por direccion: dY, dX) para la direccion A.
+L 0x5C35 donde_sale
+B 0x5C35 Donde sale el enemigo C014 en esta habitacion: p01:7BEB por fase, 4 bytes por habitacion. 0: por
+B 0x5C35 la derecha (X = F0h, sobre el suelo, mirando a la izquierda); 1: por la izquierda; otro: fila (nibble
+B 0x5C35 alto) y columna (bajo) de una cuadricula de 16 puntos (Y = 16 f + 17h, X = 16 c).
+C 0x5C4C el byte de este enemigo
+C 0x5C54 nibbles: B = fila, C = columna
+C 0x5C68 Y = 16 x fila + 17h
+C 0x5C71 sin salir aun (E0)
+L 0x5C76 por_la_derecha
+C 0x5C76 X = F0h, mirando a la izquierda
+L 0x5C7E busca_suelo
+C 0x5C7E baja de 8 en 8 hasta encontrar suelo
+L 0x5C93 por_la_izquierda
+C 0x5C93 X = 0, mirando a la derecha
+L 0x5C9E patron_enemigo
+C 0x5C9E su patron: hueco (C039) x 4 + 18h
+L 0x5CA9 toca_salir
+B 0x5CA9 Si el enemigo C014 puede salir ya (Z) o no (NZ): p01:7D5D por fase, 4 bytes por habitacion. Los
+B 0x5CA9 3 bits altos: 0 en el acto; 40h/80h cuando Lupin pasa la columna (bits 0-5) x 16 por la izquierda
+B 0x5CA9 o por la derecha; C0h cuando acaba el temporizador de la habitacion; los demas, cuando pasa el
+B 0x5CA9 suceso de C05A (los bits que coincidan).
+C 0x5CC8 los 3 bits altos
+C 0x5CD8 el suceso
+C 0x5CDE ya visto: se borra
+L 0x5CE5 espera_tiempo
+C 0x5CE5 el temporizador de la habitacion
+C 0x5CED acabado: otra vez y sale
+L 0x5CF0 sale
+L 0x5CF2 espera_columna
+C 0x5CF2 la columna x 16
+L 0x5D0A no_sale
+L 0x5D0D llena
+B 0x5D0D BC bytes desde HL con A.
+L 0x5D3E toca_x
+B 0x5D3E Se tocan en X los sprites de IY y de IX (B: el ancho del de IY, D: el del de IX)? A = 0 no;
+B 0x5D3E 3 o 7, el lado.
+L 0x5D5D toca_y
+B 0x5D5D Lo mismo en Y (C y E): A = 0 no; 1 o 5, arriba o abajo.
+L 0x5D7C no_toca
+L 0x5D7F hiere_de_lado
+B 0x5D7F Lupin herido con la caja 0F0F (p00:57A3 lo aparta) conservando su postura.
+L 0x5DAF arma_lupin
+B 0x5DAF El arma de Lupin, el chicle (GUM): el globo (tipo de sprite 18h + C043: cuatro chicles) en el hueco
+B 0x5DAF 1 (C039 = 1). C056 (tabla de p00:5DCF): 0 listo (B gasta uno de C080 + C043 y empieza el globo;
+B 0x5DAF arriba + B cambia de chicle), 1-3 el globo crece, 4 hasta soltar B, 5 espera otra B, 6 volando,
+B 0x5DAF 7 estalla (el tipo 1Ch, 6 cuadros; p00:5ED1 lo empieza), 8 espera a soltar B, 9 tras cambiar.
+C 0x5DB4 el globo: tipo 18h + el chicle
+C 0x5DB7 el hueco 1
+C 0x5DC1 IY = C118, el sprite del globo
+C 0x5DC5 la fase
+L 0x5DE3 chicle_listo
+C 0x5DE3 B pulsado?
+C 0x5DE9 arriba + B: cambiar de chicle
+C 0x5DF0 los que quedan de este chicle (C080 + C043)...
+C 0x5DFB ...uno menos (no baja de 0)
+C 0x5E01 el arma en el marcador
+C 0x5E04 el sonido 10h
+L 0x5E10 cambia_chicle
+C 0x5E13 C056 = 9
+L 0x5E19 siguiente_chicle
+B 0x5E19 El chicle siguiente (C043 + 1, del 3 al 0) que tenga alguno (C080 + C043 <> 0; el 0 siempre: p01:7131
+B 0x5E19 lo deja en 4), y el marcador.
+L 0x5E39 globo_crece
+C 0x5E39 cada 4 cuadros (C09F)...
+L 0x5E3F globo_siguiente
+C 0x5E3F ...el cuadro siguiente: C055 = C056, C056 + 1
+C 0x5E49 C054 = 1: redibujar a Lupin
+C 0x5E4E C09F = 4
+C 0x5E53 el patron 18h
+L 0x5E57 globo_en_la_boca
+C 0x5E57 el globo pegado a Lupin (p00:5F2B)
+L 0x5E62 tras_cambiar
+C 0x5E62 hasta soltar B: C056 = 0
+L 0x5E6C globo_hinchado
+C 0x5E6C con B pulsado se queda; al soltar, C056 = 5
+L 0x5E78 globo_listo
+C 0x5E78 otra vez B: lanzarlo
+C 0x5E7F C056 = 6
+C 0x5E84 en la direccion del mando (C04E), tambien a C0BB/C0BC
+C 0x5E90 el sonido 18h (el chicle 0) u 11h (los otros)
+L 0x5EA2 globo_vuela
+C 0x5EA2 el chicle 3: rebota por las paredes (p02:8A34)
+C 0x5EA9 X + 4 o - 4 segun el lado
+L 0x5EBE globo_choca
+C 0x5EBE fuera de la pantalla: se acabo
+C 0x5EC3 choca con la pared? (Z = si)
+C 0x5EC7 el sonido 0Eh...
+L 0x5ED1 estalla_globo
+B 0x5ED1 El globo estalla: C056 = 7, C05D = 0 (6 cuadros del tipo 1Ch).
+L 0x5EDD rebota
+C 0x5EDD el chicle 3 (p02:8A34): acarreo si se acabo
+L 0x5EE3 globo_estalla
+C 0x5EE3 cada 4 cuadros (C09F)
+C 0x5EE8 el tipo 1Ch: el globo roto
+L 0x5EED estalla_cuadro
+C 0x5EED el cuadro C05D...
+C 0x5EF4 ...hasta 6
+L 0x5EF8 globo_fin
+C 0x5EF8 C056 = 8 y el globo fuera
+C 0x5F01 no quedan de este chicle: al siguiente
+L 0x5F11 estalla_sigue
+C 0x5F14 C054 = 1 y C09F = 4
+L 0x5F1F espera_soltar_b
+C 0x5F1F hasta soltar B: C056 = 0
+L 0x5F2B globo_pos
+B 0x5F2B El globo en la boca de Lupin: su Y y X + 16 (mirando a la derecha, direccion < 5) o X - 16; si Lupin
+B 0x5F2B ha cambiado de lado, el cuadro se vuelve a cargar (C054 = 1, C055 = C056 - 1).
+L 0x5F6A a_la_celda
+B 0x5F6A Lupin cae a la celda (la fase 9): guarda la fase y la habitacion (C007/C008) y donde estaba (C180),
+B 0x5F6A monta la habitacion de la fase 9. Durante 600 cuadros (C0A7) caen cosas (p01:6018, el tipo 14h): la
+B 0x5F6A que toca a Lupin le quita una vida. Luego sale la puerta (p01:60B4): al llegar a ella (acarreo)
+B 0x5F6A vuelve a la habitacion de la que cayo.
+C 0x5F6A guarda fase...
+C 0x5F70 ...habitacion...
+C 0x5F76 ...y donde entro
+C 0x5F7E la fase 9, habitacion 1
+C 0x5F88 C051 = C013 = C00E = 0 y la postura a 0
+C 0x5F95 Lupin en Y = 8, X = 80h
+C 0x5F9C monta la celda
+C 0x5F9F C0A5 = 15
+C 0x5FA4 C0A7 = 600 cuadros
+L 0x5FAB en_la_celda
+C 0x5FAB los sprites a la VRAM
+C 0x5FAE el mando
+C 0x5FB7 Lupin se mueve como siempre
+C 0x5FBD ha llegado a la puerta? (p01:60B4, acarreo)
+C 0x5FC2 lo que cae (p01:6018); sin acarreo, otra vuelta
+C 0x5FC7 le ha tocado: el sonido 19h y una vida menos
+C 0x5FDB quedan vidas: sigue en la celda
+L 0x5FE1 sale_celda
+C 0x5FE1 la fase y la habitacion de antes
+C 0x5FF1 sin vidas: GAME OVER (p00:4493)
+C 0x5FF4 Lupin donde estaba
+C 0x401F dos a la izquierda
+C 0x4021 junto con lo demas
+C 0x4027 (SCRMOD)
+C 0x4030 (GRPNAM)
+C 0x4036 (GRPATR)
+C 0x403C (GRPPAT)
+C 0x405C el `jp`...
+C 0x405F ...a la interrupcion
+C 0x4066 (CLIKSW)
+C 0x4069 al bucle de arriba
+C 0x406C sin interrupciones mientras se tocan los registros
+C 0x406F (6841h)
+C 0x4074 (7041h)
+C 0x407C la interrupcion no puede entrar entre medias
+C 0x4080 ya se puede
+C 0x4088 B = 0: BC es el multiplicando de 16 bits
+C 0x408E bit a 0: no se suma
+C 0x4094 (16 bits)
+C 0x4096 los ocho bits
+C 0x40A7 F1: la pausa
+C 0x40AF C = los cursores
+C 0x40B8 la direccion, 0-8
+C 0x40BB B = 0: los botones
+C 0x40C4 bit 0
+C 0x40CF tambien al bit 0
+C 0x40DA GRAPH (0 = pulsada)
+C 0x40DC no pulsada
+C 0x40E9 al bit 1
+C 0x40ED C = direccion, B = botones
+C 0x40F3 A003: calla la musica
+C 0x4100 F1 aun pulsada?
+C 0x4102 si: espera
+C 0x4113 hasta que llegue a 0
+C 0x4118 sigue el juego
+C 0x4119 guarda todos los registros
+C 0x4123 (7856h: el registro de 0xA000)
+C 0x412C al registro
+C 0x413B en la pausa: solo uno
+C 0x413E el temporizador de IX, uno menos
+C 0x4144 repone los registros
+C 0x414C vuelve a la BIOS
+C 0x4150 BC = la palabra
+C 0x4158 uno menos
+C 0x4163 IX apunta al siguiente
+C 0x4205 (A003)
+C 0x4212 D, el que dice si se continua, a la pila
+C 0x4216 D otra vez
+C 0x4219 partida nueva: desde la fase 0
+C 0x4239 (C000)
+C 0x4247 a la pila: el ret de cada turno vuelve al bucle
+C 0x4248 cada vuelta
+C 0x424B el ultimo temporizador mirado
+C 0x4257 hasta el 2
+C 0x425C del 2, al 0
+C 0x426B aun no: el siguiente turno
+C 0x4278 la palabra del turno
+C 0x427B en big endian: H primero
+C 0x4287 su rutina
+C 0x428A a ella (vuelve a 4244h)
+C 0x429A C000-CFFF
+C 0x42A6 hasta que BC llegue a 0
+C 0x42B0 (p00:5D0D)
+C 0x42B8 32 KB
+C 0x42C4 a 0
+C 0x42C6 C = direccion, B = botones
+C 0x42CA (C04F)
+C 0x42CE los dos botones
+C 0x42D0 (C050)
+C 0x42E3 IY = el sprite de Lupin
+C 0x42FD (C07F)
+C 0x4302 (C013)
+C 0x4310 a montarla
+C 0x4318 la tabla de las fases
+C 0x431F IX = la ficha de la fase
+C 0x4324 a 0xA000
+C 0x432A + la base
+C 0x4330 la palabra de esa habitacion
+C 0x4340 300h bytes
+C 0x434B la palabra del juego de losetas
+C 0x4354 desde la linea 24
+C 0x4357 C058 = 0
+C 0x435B pinta
+C 0x4364 la paleta de la fase
+C 0x436A (WRTVDP)
+C 0x4372 C = el puerto de la paleta
+C 0x4376 al puerto
+C 0x437D los 15
+C 0x439E las demas fases: nada
+C 0x43A4 (0-2)
+C 0x43A7 de la 9 en adelante
+C 0x43B4 la 10
+C 0x43B8 (13h)
+C 0x43B9 p02:8C92
+C 0x43C9 (BC = 0)
+C 0x43D6 bit 3?
+C 0x43D8 no
+C 0x43E8 bit 2?
+C 0x43EA cae (p00:4473)
+C 0x43EF sube (p00:448C)
+C 0x4404 sin el bit 1
+C 0x4406 (C051)
+C 0x4413 bit 0: tocado?
+C 0x4415 si: el parpadeo
+C 0x4417 no: hecho
+C 0x441C IY = Lupin
+C 0x4427 la invulnerabilidad aun corre
+C 0x442D el bit 0...
+C 0x442F ...cambia
+C 0x4434 (C059)
+C 0x4438 en los cuadros pares se ve
+C 0x443E hecho
+C 0x4442 el bit 7: la vida ya quitada?
+C 0x4444 si: fin del parpadeo
+C 0x4448 (C09B)
+C 0x444F (C07F)
+C 0x4457 (A006: suena)
+C 0x445F y a parpadear
+C 0x4462 (C051)
+C 0x4465 (C059)
+C 0x4476 4 puntos abajo
+C 0x4481 dentro: sigue
+C 0x4488 (C013)
+C 0x448F 4 puntos arriba
+C 0x4496 0: sin vidas
+C 0x4497 quedan
+C 0x449D sin la clave: GAME OVER
+C 0x44A1 (C07F)
+C 0x44B0 (C0B9)
+C 0x44B3 al bucle de arriba
+C 0x44B9 (0-8)
+C 0x44C2 la postura de esa direccion
+C 0x44C6 si: sigue andando
+C 0x44C9 (453D)
+C 0x44CD (4579)
+C 0x44D5 rapido: el derrape
+C 0x44DB ya derrapando
+C 0x44DD la primera vez: C00C / 2
+C 0x44E2 a 0: da la vuelta
+C 0x44E4 aun derrapa
+C 0x44E8 (C054)
+C 0x44F5 6 puntos arriba
+C 0x44FD (IY+3)
+C 0x4500 (C04E)
+C 0x4505 (C00C)
+C 0x450E (C04D)
+C 0x4511 hecho
+C 0x4512 la tabla de las velocidades
+C 0x451D C = la velocidad de la direccion
+C 0x4520 ya en 28h: no sube
+C 0x4522 (C00C)
+C 0x4527 (C00D)
+C 0x4542 despacio: quieto ya
+C 0x454A la primera vez
+C 0x454D un cuadro menos de derrape
+C 0x454E aun derrapa
+C 0x4552 (C054)
+C 0x455A no estaba agachado
+C 0x455F Y - 6
+C 0x4567 (IY+3 = 0)
+C 0x456A (C00C, C00D)
+C 0x4572 la postura...
+C 0x4575 ...a C04D
+C 0x457D en un salto no
+C 0x4584 (C054)
+C 0x4588 (C00C)
+C 0x4590 (IY+0)
+C 0x4597 la mitad
+C 0x459F (p01:6BE8)
+C 0x45A5 su rutina en p00:45AC
+C 0x45AB a ella
+C 0x45B9 (bit 0)
+C 0x45BB suelto
+C 0x45C1 (C00E)
+C 0x45C6 ya 14
+C 0x45CB la tabla de la subida
+C 0x45D3 C = la Y nueva
+C 0x45D4 B = la X
+C 0x45DB HL a la tabla
+C 0x45DC C = lo que sube
+C 0x45DD libre: sube
+C 0x45E2 (Y - 7) & 7
+C 0x45E9 lo que falta para pegarse
+C 0x45EE la Y
+C 0x45F1 hecho
+C 0x45F4 (C053)
+C 0x45F7 12 (C00E): la tabla sigue desde ahi
+C 0x45FC hecho
+C 0x4602 agarrado: no
+C 0x4606 el salto en marcha?
+C 0x4608 si: no
+C 0x460E agachado
+C 0x4612 (tabla p00:46D2: 1 punto)
+C 0x4615 si: sigue en el suelo
+C 0x4618 (C053 = 3)
+C 0x4621 agarrado
+C 0x4628 hasta 20
+C 0x462C (C00E)
+C 0x4632 la tabla de la caida
+C 0x4639 justo encima: aterriza
+C 0x4641 por arriba: la Y sin mas
+C 0x4645 (C013 = 3)
+C 0x464E (C053 = 4)
+C 0x4653 (C00E)
+C 0x4658 (C054)
+C 0x465E postura
+C 0x4664 sin el bit 3
+C 0x466F no: nada
+C 0x4672 (C053)
+C 0x4678 corriendo a tope (28h)?
+C 0x467E si: FF, un cuadro mas
+C 0x4680 (C00E)
+C 0x468D de pie: hecho
+C 0x4691 6 arriba
+C 0x469B (C00E)
+C 0x46A0 sigue
+C 0x46A9 (C053)
+C 0x46B2 aun pulsado: espera
+C 0x46B4 (C053 = 0)
+C 0x46ED la direccion 0-8
+C 0x46F2 HL = la palabra (p01:70AB)
+C 0x46F8 C00C < 17: andando
+C 0x46FC (tres nop: restos de algo quitado)
+C 0x4703 derrapando: el paso normal
+C 0x4705 dX x 2
+C 0x470C X + dX
+C 0x470F (FFh-F8h: por la izquierda)
+C 0x4714 (F0h-F7h: por la derecha)
+C 0x4719 C = la Y
+C 0x471D choca? (p01:6F60)
+C 0x4721 libre: se mueve
+C 0x4725 sin impulso
+C 0x4728 H = 0: no se mueve
+C 0x472C X + dX
+C 0x4733 (C013)
+C 0x4739 (C013)
+C 0x473F (C013)
+C 0x4757 Y + el byte de la tabla
+C 0x4760 choca? (p01:6F60)
+C 0x4764 libre
+C 0x476E lo que falta para el borde de la loseta
+C 0x4771 Z si ya esta justo encima
+C 0x4773 NZ
+C 0x4776 el chicle (p00:5DAF)
+C 0x4781 no
+C 0x478B (C054)
+C 0x4792 Y = E0: fuera
+C 0x479A (C056 < 7: el chicle en marcha)
+C 0x47A0 (arma 3)
+C 0x47A5 (C05D)
+C 0x47AA en los pares nada
+C 0x47B0 bit 1 a 0: baja
+C 0x47B2 Y - 2...
+C 0x47B8 ...+ 1
+C 0x47BE (C003: las filas)
+C 0x47C3 (C004: las columnas)
+C 0x47CD la loseta siguiente del mapa
+C 0x47D2 una columna menos
+C 0x47D9 la siguiente
+C 0x47E6 una fila menos
+C 0x47ED la siguiente fila
+C 0x47F4 la loseta (0-7Fh)...
+C 0x47F6 ...x 32 (5 desplazamientos)
+C 0x4810 (C005: las lineas)
+C 0x4816 4 bytes de la linea
+C 0x481B DE + 7Ch: la linea siguiente de la fila
+C 0x4825 las 8
+C 0x482D la fila armada
+C 0x4833 LDIRVM
+C 0x4842 la orden
+C 0x4848 su rutina en p00:484C
+C 0x484B a ella
+C 0x485C de la 1 no se sale
+C 0x4862 no es la 9: entra
+C 0x4867 solo en la fase 7
+C 0x4872 (A006)
+C 0x4877 (C101 = E8h)
+C 0x4886 la tabla de habitaciones por fase
+C 0x488F no hay mas: no se sale
+C 0x4890 (C034)
+C 0x4895 no es la 10
+C 0x48A5 (A006)
+C 0x48A9 (C101 = 0)
+C 0x48B5 hasta 13h
+C 0x48B8 (C034)
+C 0x48BD impares: X = 10h
+C 0x48C1 pares: X = E0h
+C 0x48C3 (C101)
+C 0x48D8 el laberinto: otra vez la habitacion
+C 0x48EB (C013)
+C 0x4904 (C07D)
+C 0x490B (C0DE)
+C 0x4914 (acarreo si es anterior)
+C 0x491A (acarreo)
+C 0x4920 (C034)
+C 0x4926 (C100/C101)
+C 0x4931 solo la fase 7
+C 0x4937 antes de la 3: nada
+C 0x493A desde la 9: nada
+C 0x493B p02:8BF4
+C 0x4950 + 4
+C 0x495D (A003)
+C 0x4964 24 KB (BIGFIL)
+C 0x4970 (llena C600-CBFF de ceros)
+C 0x4976 hasta que BC = 0
+C 0x497C (C036)
+C 0x4988 (C100/C101)
+C 0x498F (C034/C035)
+C 0x4995 (C102)
+C 0x49A3 no es la fase 7
+C 0x49AA desde la 9: la musica 7
+C 0x49B1 no es la celda
+C 0x49B9 la tabla de las musicas
+C 0x49C4 (A006)
+C 0x49D2 C014...
+C 0x49D7 ...30 bytes
+C 0x49DD C056 = 0
+C 0x49E4 la tabla de los enemigos
+C 0x49E7 la palabra de la fase
+C 0x49F0 x 5
+C 0x49F4 HL = los 5 de la habitacion
+C 0x49F8 5 bytes
+C 0x4A03 C053 (el salto)
+C 0x4A06 en el suelo
+C 0x4A08 + 2
+C 0x4A0D agachado?
+C 0x4A11 + 2
+C 0x4A1F 0 o 1
+C 0x4A20 + 2 si toca
+C 0x4A21 (C04D)
+C 0x4A28 no: hecho
+C 0x4A45 0 o 1 (en el suelo)
+C 0x4A4C quieto: nada
+C 0x4A51 (C05C)
+C 0x4A57 tres de cada cuatro: nada
+C 0x4A5F la tabla de los pasos
+C 0x4A68 el paso
+C 0x4A6C a la VRAM
+C 0x4A79 Lupin parpadeando: solo el arma
+C 0x4A7F 0E de alto y 1E de ancho (Lupin)
+C 0x4A86 no: el arma
+C 0x4A8C no: el arma
+C 0x4A95 el chicle no vuela
+C 0x4A9C (Y = E0)
+C 0x4AA2 la caja del globo
+C 0x4AA5 en X?
+C 0x4AA9 no: Z
+C 0x4AAA y en Y?
+C 0x4AAD A <> 0: NZ, el arma
+C 0x4AB3 (banco 15)
+C 0x4ABA el patron 0
+C 0x4AC2 su palabra en A000
+C 0x4AC6 IX = el patron
+C 0x4ACE IY + 32
+C 0x4AD4 9Bh: los 155
+C 0x4ADC (C05E)
+C 0x4AE3 los atributos a la VRAM
+C 0x4AE9 (C055)
+C 0x4AEC (C04D)
+C 0x4AF2 no: el siguiente
+C 0x4B13 (C089)
+C 0x4B19 (C039 = 2)
+C 0x4B1D (C014 = 0)
+C 0x4B23 (C038)
+C 0x4B27 (FF)
+C 0x4B2D (F0-FF)
+C 0x4B35 muerto: el siguiente
+C 0x4B3C sin salir
+C 0x4B4C el tipo sin el bit 7
+C 0x4B54 los sprites del tipo
+C 0x4B5C (x 4)
+C 0x4B65 (C039)
+C 0x4B6C (C014)
+C 0x4B74 (C089)
+C 0x4B78 el siguiente de la lista
+C 0x4B7C (C055)
+C 0x4B84 (C05E impar)
+C 0x4B87 (C04D = 0)
+C 0x4B90 (F7: acabado)
+C 0x4B92 (IY+3)
+C 0x4B9C sus patrones
+C 0x4BA7 el siguiente
+C 0x4BB1 (IY+3 = E0)
+C 0x4BB8 el siguiente
+C 0x4BC4 (C17C)
+C 0x4BCA (C17D)
+C 0x4BCF (C17E)
+C 0x4BD9 (C039 = 19h)
+C 0x4BDD el tipo sin el bit 7
+C 0x4BE5 la recarga de su tipo
+C 0x4BF1 (C055 = 3)
+C 0x4BF8 sus patrones
+C 0x4C03 (C0A7)
+C 0x4C28 (15h)
+C 0x4C34 (16h)
+C 0x4C3C guarda Y, X y patron
+C 0x4C44 (p00:5AE5)
+C 0x4C49 repone Y...
+C 0x4C4C ...X...
+C 0x4C4F ...y patron
+C 0x4C5C (C038 = 27h)
+C 0x4C60 (C04D = 0, C055 = 0)
+C 0x4C6E repone el tipo
+C 0x4C75 la tabla de las rutinas
+C 0x4C7B a la suya
+C 0x4CAD la caja de la losa
+C 0x4CB3 nada
+C 0x4CBB (p00:5ACF)
+C 0x4CC5 (A006)
+C 0x4CCA (C013)
+C 0x4CD5 (A006)
+C 0x4CE0 ya salido
+C 0x4CEC justo encima: anda
+C 0x4CF8 (C05A)
+C 0x4CFF atontado
+C 0x4D05 los golpes
+C 0x4D08 (< 2)
+C 0x4D13 (4)
+C 0x4D17 (2)
+C 0x4D1F (p00:5AE5)
+C 0x4D31 nada
+C 0x4D3E (1)
+C 0x4D48 (C089)
+C 0x4D50 (A006)
+C 0x4D5C los colores del hueco 2 (7480h)
+C 0x4D62 (BIGFIL)
+C 0x4D65 DE = su byte de estado otra vez
+C 0x4D6F (C089)
+C 0x4D7C +4: la vuelta
+C 0x4D85 (C089)
+C 0x4D86 (C020)
+C 0x4D91 (ret nz: ya estaba)
+C 0x4D94 (C051)
+C 0x4D99 (C053)
+C 0x4D9E (C00E)
+C 0x4DA4 la del enemigo...
+C 0x4DA6 ...si tiene
+C 0x4DB5 IX = IY + 8: el siguiente
+C 0x4DC2 en X?
+C 0x4DC6 no
+C 0x4DC7 en Y?
+C 0x4DCB no
+C 0x4DCC se tocan: gira
+C 0x4DD2 (7: izquierda)
+C 0x4DD8 2 puntos
+C 0x4DDB fuera: se va
+C 0x4DE1 ya ha robado
+C 0x4DEB el arma no le hace nada
+C 0x4DF4 (A006)
+C 0x4DFA la mitad (16 bits)
+C 0x4E01 tambien C061...
+C 0x4E0B ...y C063
+C 0x4E17 (C01C = 1)
+C 0x4E20 sus sprites
+C 0x4E27 (bit 7)
+C 0x4E2F la fase (0-4)
+C 0x4E34 la tabla de p00:4E3B
+C 0x4E3A a la suya
+C 0x4E4C la distancia en X
+C 0x4E4F cerca: se para
+C 0x4E57 nada
+C 0x4E62 (A006)
+C 0x4E67 (C04D = 1)
+C 0x4E6E sus patrones
+C 0x4E76 32 cuadros
+C 0x4E7B hecho
+C 0x4E82 sus sprites
+C 0x4E8C a 0: cambia
+C 0x4E95 el arma: muere
+C 0x4E98 a Lupin: herido
+C 0x4E9E (fase 2: ya cambio)
+C 0x4EA4 (C01C = 2)
+C 0x4EAE (A006)
+C 0x4EB3 (C04D = 2)
+C 0x4EB8 (C055 = 0)
+C 0x4EBB sus patrones
+C 0x4EC0 (C0A3 = 4)
+C 0x4EC8 aun no
+C 0x4ED3 sus patrones
+C 0x4EE2 (C01C = 3)
+C 0x4EEA solo mira si toca
+C 0x4EF2 justo encima: anda
+C 0x4F02 fuera: se va
+C 0x4F0D la animacion
+C 0x4F16 nada
+C 0x4F1F (C01C = 4)
+C 0x4F26 (bit 7)
+C 0x4F33 (Y + 4)
+C 0x4F39 fuera de la pantalla?
+C 0x4F3C si: se va
+C 0x4F41 (direccion 3)
+C 0x4F44 2 puntos
+C 0x4F4A dentro: mira si toca
+C 0x4F53 caja 080Eh
+C 0x4F56 nada
+C 0x4F5B a Lupin
+C 0x4F63 las otras armas: el globo estalla
+C 0x4F6C ya salido
+C 0x4F74 (30h)
+C 0x4F7B lanzando
+C 0x4F89 (bit 4)
+C 0x4F8B la direccion de antes
+C 0x4F93 fuera
+C 0x4F9A igual: sigue
+C 0x4F9E el bit 2 (izquierda)...
+C 0x4FA2 ...al lado
+C 0x4FA5 sus patrones
+C 0x4FAB la animacion
+C 0x4FB4 nada
+C 0x4FB5 el arma
+C 0x4FBA guarda la direccion de Lupin
+C 0x4FBE IY = Lupin
+C 0x4FC2 la direccion del forzudo
+C 0x4FC5 8 puntos
+C 0x4FCB la de Lupin otra vez
+C 0x4FD1 (C051)
+C 0x4FD8 el cuadro de lanzar
+C 0x4FDF derecha: + 16
+C 0x4FE3 izquierda: - 16
+C 0x4FE8 (IY+11h: X de la mano)
+C 0x4FEE (IY+10h: Y)
+C 0x4FF4 el patron 4 mas alla
+C 0x4FF9 sus patrones
+C 0x4FFE (C0AB)
+C 0x5007 (1)
+C 0x500B (2)
+C 0x5010 Y + 6
+C 0x5013 la Y del globo
+C 0x5017 por encima: rebota
+C 0x501E (30h)
+C 0x5025 (A006)
+C 0x502B (30h)
+C 0x5036 (A006)
+C 0x5041 (A006)
+C 0x504F sus sprites
+C 0x5052 la mano fuera
+C 0x5059 dentro
+C 0x505D (bit 7)
+C 0x5062 sus sprites fuera
+C 0x5068 la contraria
+C 0x506F el bit 2: el lado
+C 0x5075 (C04D)
+C 0x5078 sus patrones
+C 0x507D (C055 = 0)
+C 0x5083 la Y de Lupin
+C 0x5087 la misma: mira hacia el
+C 0x508C suelo?
+C 0x508F 1 punto
+C 0x5095 justo encima: sigue
+C 0x5097 si no, la contraria
+C 0x509B (IY+3)
+C 0x50A4 (C04D)
+C 0x50A7 sus patrones
+C 0x50AA 1 punto
+C 0x50AE la X de Lupin
+C 0x50B5 Lupin a la izquierda
+C 0x50B8 a menos de 18h?
+C 0x50BC lado 0: derecha
+C 0x50BF direccion 3
+C 0x50C1 cerca: el bit 4
+C 0x50C6 4 puntos
+C 0x50CA a la izquierda: la distancia al reves
+C 0x50CE a menos de 12h?
+C 0x50D2 lado 1
+C 0x50D5 direccion 7
+C 0x50D9 + el bit 4: va a agarrarlo
+C 0x50E4 ya salido
+C 0x50E6 (7)
+C 0x50EA la fase
+C 0x50ED la tabla de p00:50F4
+C 0x50F3 a la suya
+C 0x5103 C = la direccion hacia Lupin
+C 0x5109 la misma: no gira
+C 0x510F gira conservando los bits altos
+C 0x5115 sus patrones
+C 0x511C atontado
+C 0x5125 B, C = la posicion nueva
+C 0x512B se ha salido
+C 0x5133 libre: anda
+C 0x5137 (C01E = 1)
+C 0x513A la posicion de antes
+C 0x5143 (IY+1)
+C 0x5147 (C01F = 0)
+C 0x514D suelo?
+C 0x5150 si: sigue
+C 0x5154 (C01E = 2)
+C 0x515E no
+C 0x5162 (C05A = 1)
+C 0x5168 sus sprites
+C 0x516D IY + 12: su otro sprite
+C 0x517E no
+C 0x5184 (C01E = 3)
+C 0x518C hasta 70h
+C 0x5195 (C01E = 3)
+C 0x519D (C055 = 0)
+C 0x51A0 sus patrones
+C 0x51AA (A006)
+C 0x51AF (C0AB)
+C 0x51B2 caja 0E1Eh
+C 0x51B8 nada
+C 0x51BE (C01E = 4)
+C 0x51C8 (A006)
+C 0x51CB el arma 2: estalla
+C 0x51D7 (bit 7)
+C 0x51DE (C01C)
+C 0x51E3 (C05A = 1)
+C 0x51E7 (C01E = 0)
+C 0x51EA sus sprites fuera
+C 0x51F5 (C01F)
+C 0x51FB la tabla de la subida
+C 0x5202 Y - eso
+C 0x520C un paso
+C 0x520F choca?
+C 0x5212 si
+C 0x5216 (C01E = 0)
+C 0x5224 (C01F)
+C 0x522A la tabla de la caida
+C 0x522E suelo?
+C 0x5231 justo encima: aterriza
+C 0x5236 Y + lo que baja
+C 0x523D fuera?
+C 0x5240 si
+C 0x5245 (C05B = 1)
+C 0x524D (C09F)
+C 0x5256 aun lanzando
+C 0x525C (C04D, C055 = 0)
+C 0x5262 sus patrones
+C 0x5267 (C01E = 5)
+C 0x5270 Y + 4
+C 0x5275 fuera?
+C 0x527D a andar
+C 0x5281 (C04D = 0)
+C 0x5284 (C055 = 0)
+C 0x5287 (C05B = 0)
+C 0x528D los bits altos de la direccion
+C 0x528F 60h o mas: ya decidido
+C 0x5293 la X de Lupin
+C 0x529A la distancia
+C 0x529B mas de 40h?
+C 0x529D justo 40h: 0
+C 0x52A2 a la derecha: 7
+C 0x52A6 (0)
+C 0x52A9 (C04D = 1)
+C 0x52AC (C05B = 1)
+C 0x52AF a la izquierda: 3
+C 0x52B7 ya salido
+C 0x52B9 (3)
+C 0x52C0 fuera
+C 0x52C5 sigue la direccion
+C 0x52C8 el aleteo
+C 0x52CB sus sprites
+C 0x52D1 caja 0E0Eh
+C 0x52D4 nada
+C 0x52E1 (estalla)
+C 0x52E9 (15h)
+C 0x52EC (el otro)
+C 0x52F3 60 cuadros
+C 0x52F8 sus sprites fuera
+C 0x52FF solo las direcciones impares (diagonales)
+C 0x5301 la 0: nada
+C 0x5302 1 punto
+C 0x5305 la posicion nueva
+C 0x530B fuera
+C 0x530F fuera
+C 0x5310 choca?
+C 0x5313 no: 0
+C 0x5318 si: 1
+C 0x5320 - 2: 90 grados
+C 0x5324 2 puntos
+C 0x5327 la de al lado
+C 0x532D fuera
+C 0x5331 fuera
+C 0x5332 choca?
+C 0x5335 no
+C 0x533B (bit 1)
+C 0x5343 segun los dos bits
+C 0x5349 a la que toque
+C 0x5357 (8 direcciones)
+C 0x5362 (8)
+C 0x5367 2 puntos
+C 0x536D choca?
+C 0x5370 si: otra vez
+C 0x5379 ya salido
+C 0x537B (0)
+C 0x5384 caja 0E1Fh
+C 0x5389 nada
+C 0x5393 (1)
+C 0x5398 (2)
+C 0x539F los golpes
+C 0x53A3 (C089)
+C 0x53A4 5: estalla
+C 0x53AD (A006)
+C 0x53B6 (Y - 16)
+C 0x53BF 4 puntos
+C 0x53C2 un paso atras
+C 0x53CA dentro
+C 0x53CF (bit 7)
+C 0x53D4 sus sprites fuera
+C 0x53D8 (C089)
+C 0x53DC estalla
+C 0x53E0 (C01D)
+C 0x53E7 baja
+C 0x53ED (C01C)
+C 0x53F0 aun no
+C 0x53F5 en la direccion 3
+C 0x53FC Y - 16...
+C 0x5401 ...direccion 7...
+C 0x5405 ...y 12 cuadros
+C 0x540A a mover
+C 0x540D (direccion 0)
+C 0x5410 2 puntos
+C 0x5416 fuera
+C 0x5418 suelo?
+C 0x541E si: sigue
+C 0x5425 Y + 4
+C 0x5428 sus sprites
+C 0x542B la animacion
+C 0x5434 (C05B)
+C 0x543A IY + 12
+C 0x543C caja 0E1Ch
+C 0x5446 no
+C 0x544A (C0AD)
+C 0x5452 hecho
+C 0x5456 + 1Ch
+C 0x545C Y + 4
+C 0x545F delante: se lo lleva
+C 0x5464 a mover
+C 0x546C (C051)
+C 0x5472 Y - 30
+C 0x5474 (la Y de Lupin)
+C 0x547B (C01D)
+C 0x5480 aun no
+C 0x5485 (C051 = 11h)
+C 0x5488 estalla
+C 0x548B caja 0E1Fh
+C 0x5495 nada
+C 0x54A3 (bit 7)
+C 0x54AB las otras
+C 0x54B1 la animacion
+C 0x54BA (C05B)
+C 0x54C0 IY + 4: la mano
+C 0x54C2 caja 0E0Eh
+C 0x54CC no
+C 0x54D0 (C0AD)
+C 0x54D5 (C05B = 0)
+C 0x54DE fuera: puede agarrar
+C 0x54EB caja de Lupin
+C 0x54EE en Y?
+C 0x54F2 (C05B)
+C 0x54F5 no
+C 0x54FA + 12
+C 0x54FC su Y
+C 0x5502 su X
+C 0x5508 el patron + 4
+C 0x550D direccion 7
+C 0x5513 (C05B = 1)
+C 0x551E (IY+4)
+C 0x5520 caja 0602h
+C 0x5526 nada: sigue
+C 0x5532 el arma 2
+C 0x5534 (las otras)
+C 0x5549 el tipo 14h...
+C 0x5551 ...un paso
+C 0x5554 dentro
+C 0x555B el tipo de antes
+C 0x5561 (direccion 3)
+C 0x5564 la mano fuera
+C 0x5571 la tabla del suelo
+C 0x5577 si: quieta
+C 0x557F sus sprites
+C 0x5585 caja 0E0Eh
+C 0x5588 nada
+C 0x5594 ya salida
+C 0x5598 (direccion 1)
+C 0x559B 1 punto
+C 0x55A1 fuera: gira
+C 0x55A8 mas abajo: sigue
+C 0x55AD la contraria
+C 0x55B4 la animacion
+C 0x55B7 sus sprites
+C 0x55BA caja 0E0Eh
+C 0x55C0 nada
+C 0x55C5 el arma
+C 0x55C8 a Lupin
+C 0x55D0 (las otras)
+C 0x55D3 (la 2)
+C 0x55DB ya salida
+C 0x55DD (20h)
+C 0x55E3 caja 0F0Fh
+C 0x55EB nada
+C 0x55F4 (1)
+C 0x55F8 (2)
+C 0x55FF los golpes
+C 0x5698 la fase 1 (subiendo)
+C 0x569D el cuadro de la subida
+C 0x56A2 la tabla del salto de Lupin
+C 0x56A9 Y - lo que toque
+C 0x56AA la Y
+C 0x56AD el cuadro 1
+C 0x56B2 la animacion
+C 0x56B5 sus sprites
+C 0x581D + 1Ch: la Y de sus pies
+C 0x5823 la Y de los ojos + 4
+C 0x5826 por debajo de los pies: lo agarra
+C 0x5828 + 20h
+C 0x582B lejos: lo hiere de lado
+C 0x582D entre medias: le cae encima
+C 0x59CA sus sprites
+C 0x59CD suelo?
+C 0x59D3 si: mira si toca
+C 0x59D5 no: la direccion contraria...
+C 0x59DF ...y 8 cuadros parado (C09D)
+C 0x5BBA X > F0h: acarreo
+C 0x5BC0 Y > D8h: acarreo
+C 0x5BC6 la direccion
+C 0x5BCB la palabra de la tabla: L = dY, H = dX
+C 0x5BD1 Y + dY
+C 0x5BD8 X + dX
+C 0x5C25 la direccion (0-8)
+C 0x5C27 L = dY, H = dX
+C 0x5C2B B = X + dX
+C 0x5C30 C = Y + dY
+C 0x5C7F Y + 8
+C 0x5C83 choca?
+C 0x5C87 no: mas abajo
+C 0x5C8A choca: 8 mas arriba, sobre el suelo
+C 0x5C8F y la X
+C 0x5CF3 los bits 0-5
+C 0x5CFA la X de Lupin
+C 0x5CFE antes de la columna: no
+C 0x5D00 FFh - la columna
+C 0x5D04 la X de Lupin otra vez
+C 0x5D08 por delante: sale
+C 0x5D0F el byte E
+C 0x5D11 BC - 1
+C 0x5D14 hasta 0
+C 0x5D3E X de IY + su ancho
+C 0x5D42 antes de IX: no
+C 0x5D47 X de IX + su ancho
+C 0x5D4B antes de IY: no
+C 0x5D50 de que lado
+C 0x5D56 3: IX a la derecha
+C 0x5D5A 7: a la izquierda
+C 0x5D5D Y de IY + su alto
+C 0x5D61 por encima de IX: no
+C 0x5D66 Y de IX + su alto
+C 0x5D6A por encima de IY: no
+C 0x5D6F arriba o abajo
+C 0x5D75 1: IX abajo
+C 0x5D79 5: arriba
+C 0x5D7F guarda la postura de Lupin
+C 0x5D83 la direccion del mando
+C 0x5D88 con direccion: la contraria a la de...
+C 0x5D8A sin direccion: la del enemigo
+C 0x5D99 IY = Lupin
+C 0x5D9F en esa direccion
+C 0x5DA2 2 puntos
+C 0x5DA5 un paso (lo aparta)
+C 0x5DAB la postura otra vez
+C 0x5E19 el siguiente
+C 0x5E1D pasado el 3...
+C 0x5E21 (C043)
+C 0x5E27 los que quedan de el
+C 0x5E2C ninguno: el siguiente
+C 0x5F2B la Y de Lupin
+C 0x5F31 la direccion del mando...
+C 0x5F35 ...la misma que el globo?
+C 0x5F3A no: hay que recargarlo
+C 0x5F3F el cuadro: la fase - 1
+C 0x5F46 la direccion del globo
+C 0x5F4A 5 o mas: a la izquierda
+C 0x5F4E X de Lupin + 16
+C 0x5F56 el lado 0
+C 0x5F5C X de Lupin - 16
+C 0x5F64 el lado 1
+# --- fin de las notas por tandas ---
+
+# ---- zonas de datos: las escribe tools/zonas.py, no tocar a mano ----
+D 0x4000 0x4011 cabecera  Cabecera del cartucho: "AB", INIT = 4011h, STATEMENT, DEVICE y TEXT a 0 y reservado; el primer byte de INIT (01h de `ld bc,0031h`) es el 4010
+D 0x4164 0x418b divide_sin_uso  Una division de 8 bits (B / C: cociente en B, resto en C) como la de p00:4082 para multiplicar; sin referencia: ningun operando del codigo apunta aqui y el trazado no tiene puntos ciegos, asi que ningun camino llega
+D 0x418b 0x4200 relleno_4200  Ceros hasta 4200h, donde sigue el codigo (p00:4069 salta alli)
+D 0x428b 0x4291 turnos_rutinas  Las tres rutinas de los turnos (p00:4284): Lupin, enemigos, nada
+D 0x4291 0x4297 turnos_cuadros  Los cuadros entre vuelta y vuelta de cada turno, en big endian (p00:4275): 1, 0 y 1
+D 0x42f5 0x42fb resto_42F5  `ld a,1 / ld (0C058h),a / ret`; sin referencia: ningun operando del codigo apunta aqui y el trazado no tiene puntos ciegos, asi que ningun camino llega
+D 0x4469 0x4473 resto_4469  `ld a,8 / ld (0C04Dh),a / call 6D6Eh / ret / ret`: Lupin con la direccion 8; sin referencia: ningun operando del codigo apunta aqui y el trazado no tiene puntos ciegos, asi que ningun camino llega
+D 0x452b 0x4534 velocidad_andar  Lo que suma C00C por direccion del mando (p00:4512): 0 quieto o agachado, 1 andando
+D 0x4534 0x453d postura_mando  La postura por direccion del mando (p00:44BE): 0 quieto, 3 derecha, 5 agachado, 7 izquierda
+D 0x45ac 0x45b6 salto_rutinas  Las 5 fases del salto (p00:45A5)
+D 0x46b8 0x46d1 salto_sube  Lo que sube Lupin en cada cuadro del salto (p00:45CB, C00E de 0 a 24)
+D 0x46d1 0x46ea salto_baja  Lo que baja en cada cuadro de la caida (p00:4632); 46D2 es el punto que mira p00:460F
+D 0x4743 0x4755 paso_lupin  dX por direccion del mando (p00:46EF; la palabra: L = 0, H = 1 o FF)
+D 0x4839 0x4842 por6_sin_uso  `push hl / ld h,b / ld l,c / add hl,bc / add hl,hl / ld b,h / ld c,l / pop hl / ret`: BC x 6; sin referencia: ningun operando del codigo apunta aqui y el trazado no tiene puntos ciegos, asi que ningun camino llega
+D 0x484c 0x4858 habitacion_rutinas  Las 6 ordenes de C013 (p00:4845)
+D 0x493f 0x4946 ultima_habitacion  La ultima habitacion + 1 de las fases 1-7 (p00:4886)
+D 0x49c8 0x49d2 musica_fases  La musica de cada fase 0-9 (p00:49B9)
+D 0x4a39 0x4a42 lado_mando  El lado de Lupin por direccion del mando (p00:4A16): 0 derecha, 1 izquierda
+D 0x4a70 0x4a74 pasos_lupin  Los cuadros del paso: 2, 1, 3, 1 (p00:4A5F)
+D 0x4c08 0x4c23 recarga_tipo  La recarga (1-3, el chicle) que suelta cada tipo de enemigo (p00:4BE2)
+D 0x4c7c 0x4cac enemigos_rutinas  Las 24 rutinas de los tipos de enemigo (p00:4C75)
+D 0x4cac 0x4cad suelo_enemigo  El punto que miran debajo los enemigos (p00:4CE6 y otros: 1)
+D 0x4e3b 0x4e45 mujer_rutinas  Las 5 fases de la mujer del tipo 12 (p00:4E34)
+D 0x50f4 0x5100 poli_rutinas  Las 6 fases del policia del tipo 16 (p00:50ED)
+D 0x534a 0x5352 buho_rutinas  Los 4 giros del buho del tipo 2 segun C004 (p00:5343)
+D 0x566c 0x5672 medusa_rutinas  Las 3 fases de la medusa del tipo 4 (p00:5665)
+D 0x570e 0x571a resto_570E  `add a,1Ch / ld c,a / ld a,(iy+0) / add a,4 / cp c / jp c,5D7Fh`: el `jr` de p00:570C lo salta y nadie mas llega (la misma cuenta que p00:581A)
+D 0x59f4 0x5a67 ia_sin_uso  La rutina de un tipo de enemigo que no esta en la tabla de p00:4C7C (recien salido, direccion; sube con la tabla de p00:46D1 y anima con C055); sin referencia: ningun operando del codigo apunta aqui y el trazado no tiene puntos ciegos, asi que ningun camino llega
+D 0x5ae4 0x5ae5 resto_5AE4  Un `ret` detras del `jp 4011h` de p00:5AE1; sin referencia: ningun operando del codigo apunta aqui y el trazado no tiene puntos ciegos, asi que ningun camino llega
+D 0x5b04 0x5b1f sprites_tipo  Cuantos sprites lleva cada tipo (p00:4B54, p00:5AEA)
+D 0x5b4a 0x5b62 mascara_anima  La mascara de la animacion de cada tipo (p00:5B2A)
+D 0x5b62 0x5b66 cuadros_anima  Los cuadros 0, 1, 0, 2 (p00:5B3E)
+D 0x5b7a 0x5b88 tiempos_fases  Las palabras de los tiempos de las fases 1-7 (p00:5B69); las 8-10 leen detras
+D 0x5b88 0x5bba tiempos_habitaciones  El tiempo de espera de cada habitacion: 20h en todas (p00:5B73); las fases 8-10 cogen aqui su palabra, 0020h, y leen la BIOS
+D 0x5bdd 0x5bef paso1  dY, dX de 1 punto por direccion (p00:5C25)
+D 0x5bef 0x5c01 paso2  Lo mismo de 2 puntos
+D 0x5c01 0x5c13 paso4  Lo mismo de 4 puntos
+D 0x5c13 0x5c25 paso8  Lo mismo de 8 puntos
+D 0x5d18 0x5d3e hacia_sin_uso  Dos trozos que eligen direccion 3/7 o 1/5 hacia Lupin segun su X o su Y; sin referencia: ningun operando del codigo apunta aqui y el trazado no tiene puntos ciegos, asi que ningun camino llega
+D 0x5dcf 0x5de3 chicle_rutinas  Las 10 fases del chicle (p00:5DC8)
+D 0x5fff 0x6000 ld_bc_partido  `ld bc,0`, que empieza aqui y acaba en p01:6000: en la fase 6 Lupin vuelve de la celda a 0,0 (es codigo; el trazado por bancos no la ve entera)
+# ---- fin de las zonas de tools/zonas.py ----

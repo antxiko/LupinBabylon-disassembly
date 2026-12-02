@@ -1,0 +1,23 @@
+# Notas del banco 06
+
+# ---- zonas de datos: las escribe tools/zonas.py, no tocar a mano ----
+D 0xa000 0xa02c directorio  Las palabras del banco: juego de losetas y habitaciones de las fases 4, 6 (p00:4330, p00:434B)
+D 0xa02c 0xac2c losetas_fase4  El juego de losetas de la fase 4: 96 losetas de 8x8 (32 bytes, p00:47F1); las habitaciones usan hasta la 5Fh
+D 0xac2c 0xad2b mapa_AC2C  El mapa de la habitacion 4.1: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
+D 0xad2b 0xae64 mapa_AD2B  El mapa de la habitacion 4.2: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
+D 0xae64 0xaf3f mapa_AE64  El mapa de la habitacion 4.3: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
+D 0xaf3f 0xb01e mapa_AF3F  El mapa de la habitacion 4.4: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
+D 0xb01e 0xb0a1 mapa_B01E  El mapa de la habitacion 4.5: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
+D 0xb0a1 0xb16d mapa_B0A1  El mapa de la habitacion 4.6: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
+D 0xb16d 0xb2a8 mapa_B16D  El mapa de la habitacion 4.7: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
+D 0xb2a8 0xb3af mapa_B2A8  El mapa de la habitacion 4.8: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
+D 0xb3af 0xb3ec mapa_B3AF  El mapa de la habitacion 4.9: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
+D 0xb3ec 0xb461 mapa_B3EC  El mapa de la habitacion 4.10: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
+D 0xb461 0xb4f8 mapa_B461  El mapa de la habitacion 4.11: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
+D 0xb4f8 0xb57a mapa_B4F8  El mapa de la habitacion 4.12: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
+D 0xb57a 0xba5a losetas_fase6  El juego de losetas de la fase 6: 39 losetas de 8x8 (32 bytes, p00:47F1); las habitaciones usan hasta la 25h
+D 0xba5a 0xbb15 mapa_BA5A  El mapa de la habitacion 6.1: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
+D 0xbb15 0xbbb4 mapa_BB15  El mapa de la habitacion 6.2, 6.3, 6.4, 6.5, 6.6, 6.7: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
+D 0xbbb4 0xbc6d mapa_BBB4  El mapa de la habitacion 6.8: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
+D 0xbc6d 0xc000 relleno_final  Relleno hasta el final del banco: 915 bytes, solo 00 y FF; nada lo lee
+# ---- fin de las zonas de tools/zonas.py ----
