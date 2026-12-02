@@ -350,3 +350,51 @@ def cancion(rom, n):
         fichas.append((byte(rom, MB, a), palabra(rom, MB, a + 1)))
         a += 3
     return fichas, (ini, a + 1)
+
+
+# ------------------------------------------------------------------ letras
+# LETRAS (banco 12, A000 + 32 c, 8x8 de SCREEN 5; p01:71B0): 70-9F hiragana,
+# A0-CF katakana, D0-FB las latinas en su orden (no el del alfabeto), las
+# cifras y el corazon. FE salta de linea y FF acaba (p01:710E).
+LATINAS = {0xD0: "T", 0xD1: "O", 0xD2: "H", 0xD3: "C", 0xD4: "I", 0xD5: "N", 0xD7: "E", 0xD8: "F",
+           0xDC: "S", 0xDF: "B", 0xE1: "R", 0xE2: "A", 0xE3: "Y", 0xE4: "P", 0xE6: "L", 0xAD: "-",
+           0xF7: "0", 0xF8: "G", 0xF9: "U", 0xFA: "M", 0xFB: "V", 0xFC: "♥", 0x00: " "}
+LATINAS.update({0xEE + i: str(i + 1) for i in range(9)})
+
+
+def texto(bs):
+    out = []
+    for b in bs:
+        if b == 0xFF:
+            break
+        out.append("\n" if b == 0xFE else LATINAS.get(b, "?"))
+    return "".join(out)
+
+
+def cuadro_de(rom, t, d, c):
+    """El cuadro c de la direccion d del tipo t como lo busca p01:6D8F: desde
+    el principio de la lista de esa direccion, c saltos del tamano del primero
+    (n + 1), aunque se pase a la lista de detras (C055 no se limita)."""
+    a = palabra(rom, 1, palabra(rom, 1, 0x7400 + 2 * t) + 2 * (d & 7))
+    paso = (byte(rom, 1, a) & 0x7F) + 1
+    a += paso * c
+    v = byte(rom, 1, a)
+    n = v & 0x7F
+    return n, bool(v & 0x80), [byte(rom, 1, a + 1 + i) for i in range(n)]
+
+
+def vram_mapa(rom, n, h):
+    """Los bytes que p00:47BC deja en la VRAM desde 0C00h: 22 filas de losetas
+    (la ultima sale de C900, que en el juego esta a 0: la loseta 0), 0x80 bytes
+    por linea."""
+    datos, _ = mapa(rom, n, h)
+    datos = datos + bytes(32)
+    banco, jl = juego_losetas(rom, n)
+    out = bytearray(22 * 8 * 0x80)
+    for f in range(22):
+        for c in range(32):
+            t = datos[f * 32 + c]
+            for y in range(8):
+                o = (f * 8 + y) * 0x80 + 4 * c
+                out[o:o + 4] = trozo(rom, banco, jl + 32 * t + 4 * y, 4)
+    return bytes(out)

@@ -8,7 +8,7 @@ Lo demas de 0x4000-0xBFFF es ROM y no se escribe. Al encender, los cuatro
 registros valen 0 (el cartucho pone los suyos en INIT).
 
 Uso como modulo:
-    p = Lupin(rom); p.arranca_cartucho(0x4048); p.cuadros(300); p.foto().save(...)
+    p = Lupin(rom); p.arranca_cartucho(INIT); a_la_partida(p); p.foto().save(...)
 Uso como programa:
     lupin.py <rom> <cuadros> <png>     arranca, corre y saca la foto
 """
@@ -71,24 +71,16 @@ class Lupin(Partida):
 
 
 # Lo que pide el juego para empezar a jugar, leido en el listado:
-#  - p00:4930 (el logo, sube y baja la paleta): espacio (C198 bit 0, de
-#    p00:49E1: fila 8 bit 0) sale por p00:4993 al menu.
-#  - p00:5E6D (el menu, DEDB = opcion 0/1): espacio con la opcion 0 pone
-#    DAB1 = 1 y salta a p01:649B, la partida.
-ESPACIO = (8, 0xFE)
-
-
+#  - p02:8269 es el bucle del menu del titulo; en p02:8277 lee los botones nuevos (p02:86B5: GTTRIG 0, la
+#    barra espaciadora, al bit 0) y con el bit 0 sale por p02:82B6 (START, D = 0).
+#  - de vuelta en p00:420B, p00:4222 monta la fase y p00:4244 es el bucle principal: ya se juega.
 def a_la_partida(p):
     """Del encendido a la partida con el guion de arriba."""
-    p.hasta(0x493E)
-    p.teclas[ESPACIO[0]] = ESPACIO[1]
-    p.hasta(0x4993)
-    p.teclas.clear()
-    p.hasta(0x5E97)
-    p.teclas[ESPACIO[0]] = ESPACIO[1]
-    p.hasta(0x5EEA)
-    p.teclas.clear()
-    return p.hasta(0x649B)
+    p.hasta(0x8277, 5000)
+    p.botones.add(0)
+    p.hasta(0x82B6)
+    p.botones.clear()
+    return p.hasta(0x4244)
 
 
 def main(argv):
