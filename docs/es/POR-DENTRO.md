@@ -65,8 +65,8 @@ motor de música (`tools/cartucho_datos.py`).
 
 ## Cómo se ha comprobado
 
-- La primera habitación (bytes de la VRAM), Lupin (patrones y colores), el marcador, la clave SETDMODE y la
-  elección de fase, **en el cartucho ejecutado** por nuestro emulador (`tools/lupin.py`, `tests/test_ejecutado.py`).
+- La primera habitación (bytes de la VRAM), Lupin (patrones y colores), el marcador, la primera página del texto
+  de la presentación, la clave SETDMODE y la elección de fase, **en el cartucho ejecutado** por nuestro emulador (`tools/lupin.py`, `tests/test_ejecutado.py`).
 - Las 14 músicas, contra openMSX: 0 cuadros distintos (`tests/test_musica.py`).
 - Las cifras de la portada y los enlaces de la web, en `tests/test_web.py`.
 

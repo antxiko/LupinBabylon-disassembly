@@ -64,7 +64,8 @@ behind `call 70ABh / jp (hl)`, the four directions of p01:6927 and the two table
 
 ## How it was checked
 
-- The first room (VRAM bytes), Lupin (patterns and colours), the marker, the SETDMODE code and the stage choice,
+- The first room (VRAM bytes), Lupin (patterns and colours), the marker, the first page of the intro
+  text, the SETDMODE code and the stage choice,
   **in the cartridge run** by our own emulator (`tools/lupin.py`, `tests/test_ejecutado.py`).
 - The 14 songs, against openMSX: 0 different frames (`tests/test_musica.py`).
 - The front page figures and the website links, in `tests/test_web.py`.

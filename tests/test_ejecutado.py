@@ -78,6 +78,24 @@ class Ejecutado(unittest.TestCase):
         p.hasta(0x4107)                         # sale de la pausa
         p.teclas.clear()
 
+    def test_texto_de_la_presentacion(self):
+        # p02:8577 pinta la primera pagina (6 filas de 19 losetas del banco 12) en la VRAM 0C1Ch y espera en
+        # p02:864A: lo que hay alli es lo que da formatos.ficha_texto
+        q = Lupin(self.rom)
+        q.arranca_cartucho(INIT)
+        q.hasta(0x864A, 3000)
+        cab, filas = F.ficha_texto(self.rom, 0x91F5)
+        n, vram, bpl, l, h = cab
+        self.assertEqual((vram, l, h), (0x0C1C, 19, 6))
+        v = q.vdp.vram
+        for f in range(h):
+            for c, t in enumerate(filas[f]):
+                for y in range(8):
+                    o = vram + 0x400 * f + 0x80 * y + 4 * c
+                    self.assertEqual(bytes(v[o:o + 4]), F.trozo(self.rom, 12, 0xA000 + 32 * t + 4 * y, 4),
+                                     "fila %d columna %d" % (f, c))
+        self.assertEqual(F.lineas_texto(filas)[0], "あなたがルパンね。")
+
     def test_eleccion_de_fase(self):
         q = Lupin(self.rom)
         q.arranca_cartucho(INIT)
