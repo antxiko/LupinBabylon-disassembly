@@ -370,7 +370,7 @@ RESTOS_MAPAS = {
         "que ninguna palabra del directorio apunta: habitaciones de una version anterior"),
     7: ("resto_codigo", "una copia vieja del codigo del chicle del banco 0 (p00:5F0B en adelante, con otras "
         "direcciones)"),
-    8: ("resto_losetas", "puntos de losetas de SCREEN 5 que ninguna palabra apunta"),
+    8: ("resto_losetas", "unas 140 losetas de 8x8 (con letras al final) que no usa ninguna fase"),
     9: ("resto_colores", "colores de sprite (grupos de 16 bytes) que ninguna palabra de A138 apunta"),
     15: ("resto_colores", "colores de sprite (grupos de 16 bytes) que ninguna palabra de A138 apunta"),
 }
@@ -460,7 +460,9 @@ def main(argv):
         p = os.path.join(RAIZ, "src", "p%02d.notes" % b)
         txt = open(p, encoding="utf-8").read() if os.path.exists(p) else ""
         if INI in txt:
-            txt = txt[:txt.index(INI)].rstrip("\n") + "\n"
+            # solo el bloque de las zonas: lo de antes y lo de detras se queda
+            i, f = txt.index(INI), txt.index(FIN) + len(FIN)
+            txt = (txt[:i].rstrip("\n") + "\n" + txt[f:].lstrip("\n")).rstrip("\n") + "\n"
         if z.get(b):
             txt += "\n" + INI + "\n"
             for i, f, nom, t in sorted(z[b]):

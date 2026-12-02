@@ -4,7 +4,7 @@
 
 ## Who owns what
 
-**The game is not ours.** *Lupin III - Cagliostro no Shiro* was made by **Toho** for the MSX2 in 1987, on a 128 KB MegaROM. Lupin III
+**The game is not ours.** *Lupin III - Babylon no Ougon Densetsu* was made by **Toho** for the MSX2 in 1988, on a 128 KB MegaROM. Lupin III
 belongs to Monkey Punch and the film to TMS. All rights over the game remain with
 their holders.
 
@@ -14,7 +14,7 @@ the analysis and the documentation. Those are published under the licence in
 
 ## What is in this repository
 
-The files `src/cagliostro_p00.asm` ... `p15.asm` are the commented disassembly of the cartridge. It is
+The files `src/babylon_p00.asm` ... `p15.asm` are the commented disassembly of the cartridge. It is
 published for the **preservation, study and documentation** of a title that is
 part of the history of MSX software.
 
@@ -28,7 +28,7 @@ Nobody else's work. Everything stated here comes from reading this binary or fro
 
 ## If you are one of the authors
 
-If you worked on *Lupin III - Cagliostro no Shiro* or hold rights over the game, and you would rather this
+If you worked on *Lupin III - Babylon no Ougon Densetsu* or hold rights over the game, and you would rather this
 material were not published, **say so and it comes down, no argument**. The
 intent of this work is the opposite of harming you: it is to put on record how
 it was made.

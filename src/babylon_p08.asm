@@ -301,9 +301,9 @@ DATA_mapa_ADE1:
 	defb 0cfh,001h,002h,0ffh,0ffh	; ae31
 
 ; ----------------------------------------------------------------------
-; DATOS resto_losetas: Resto detras de lo ultimo del banco: puntos de losetas
-;   de SCREEN 5 que ninguna palabra apunta; despues FF. No lo apunta ninguna
-;   palabra ni operando del codigo
+; DATOS resto_losetas: Resto detras de lo ultimo del banco: unas 140 losetas
+;   de 8x8 (con letras al final) que no usa ninguna fase; despues FF. No lo
+;   apunta ninguna palabra ni operando del codigo
 ;   0xae36..0xc000  (4554 bytes)
 DATA_resto_losetas:
 	defb 0deh,0edh,0cch,0cch,0cch,0ceh,0ddh,0cch,0cch,0cch,0eeh,0eeh,0edh,0ddh,0ddh,0ddh	; ae36  ................

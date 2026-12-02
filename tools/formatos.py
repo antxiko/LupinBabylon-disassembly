@@ -360,6 +360,12 @@ LATINAS = {0xD0: "T", 0xD1: "O", 0xD2: "H", 0xD3: "C", 0xD4: "I", 0xD5: "N", 0xD
            0xDC: "S", 0xDF: "B", 0xE1: "R", 0xE2: "A", 0xE3: "Y", 0xE4: "P", 0xE6: "L", 0xAD: "-",
            0xF7: "0", 0xF8: "G", 0xF9: "U", 0xFA: "M", 0xFB: "V", 0xFC: "♥", 0x00: " "}
 LATINAS.update({0xEE + i: str(i + 1) for i in range(9)})
+KANA = ("あいうえおかきくけこさしすせそた" "ちつてとなにぬねのはひふへほまみ" "むめもやゆよらりるれろわをんぁぃ"
+        "ぅぇぉゃゅょっ゛゜、。「」・ー？" "!アイウエオカキクケコサシスセソ" "タチツテトナニヌネノハヒフヘホマ")
+LATINAS.update({0x70 + i: k for i, k in enumerate(KANA)})
+LATINAS.update({0xD6: "ヨ", 0xD9: "ル", 0xDA: "レ", 0xDB: "ロ", 0xDD: "ヲ", 0xDE: "ン", 0xE0: "ィ", 0xE5: "ュ",
+                0xE7: "ッ"})
+LATINAS[0xAD] = "・"
 
 
 def texto(bs):
@@ -398,3 +404,92 @@ def vram_mapa(rom, n, h):
                 o = (f * 8 + y) * 0x80 + 4 * c
                 out[o:o + 4] = trozo(rom, banco, jl + 32 * t + 4 * y, 4)
     return bytes(out)
+
+
+# ------------------------------------------------------------------ escenas
+# ESCENAS (p02:8439 + 844D): la ficha IX = 15 colores (30 bytes), el banco y
+# el byte de la palabra del mapa (banco 10), el banco de las losetas (11-13,
+# desde A000), un byte, la VRAM y el R23. El mapa: 32 x 24 losetas.
+FICHAS_ESCENA = {0x8E96: "logotipo", 0x8EBB: "mujer", 0x8EE0: "titulo", 0x9869: "final"}
+
+
+def paleta_lista(rom, banco, a):
+    pal = [(0, 0, 0)]
+    for i in range(15):
+        rb, g = byte(rom, banco, a + 2 * i), byte(rom, banco, a + 2 * i + 1)
+        pal.append(((rb >> 4) & 7, g & 7, rb & 7))
+    return pal
+
+
+def mapa_escena(rom, off):
+    a = palabra(rom, 10, 0xA000 + off)
+    return descomprime(rom, 10, a)[0]
+
+
+def pinta_escena(rom, off, banco_losetas, pal, filas=24):
+    from PIL import Image
+    datos = mapa_escena(rom, off) + bytes(32 * 32)
+    p = [rgb(c) for c in pal]
+    im = Image.new("RGB", (256, 8 * filas))
+    px = im.load()
+    for f in range(filas):
+        for c in range(32):
+            t = datos[f * 32 + c]
+            for y in range(8):
+                for x in range(4):
+                    v = byte(rom, banco_losetas, 0xA000 + 32 * t + 4 * y + x)
+                    px[c * 8 + 2 * x, f * 8 + y] = p[v >> 4]
+                    px[c * 8 + 2 * x + 1, f * 8 + y] = p[v & 15]
+    return im
+
+
+FICHAS_TEXTO = (0x91F5, 0x9306, 0x93CB, 0x9490, 0x9555, 0x95F4, 0x9693, 0x9758)
+FIN_TEXTOS = 0x9869
+
+
+def ficha_texto(rom, a):
+    """Una ficha de texto de p02:8577: A (los pasos: la ventana sube una linea en cada uno), DE la VRAM, BC los
+    bytes por linea, L columnas (19) y H filas (6: tres lineas, cada una con sus ゛ y ゜ encima), y detras todas
+    las filas del texto, hasta la ficha siguiente. Devuelve (cabecera, filas)."""
+    n, e, d, c, b, l, h = trozo(rom, 2, a, 7)
+    sig = min(x for x in FICHAS_TEXTO + (FIN_TEXTOS,) if x > a)
+    filas = [trozo(rom, 2, p, l) for p in range(a + 7, sig - l + 1, l)]
+    return (n, (d << 8) | e, (b << 8) | c, l, h), filas
+
+
+def lineas_texto(filas):
+    """Las lineas de una pagina: cada linea de letras con sus ゛ y ゜ en la fila de encima."""
+    out = []
+    for f in range(1, len(filas), 2):
+        arriba, fila = filas[f - 1], filas[f]
+        s = ""
+        for x, v in enumerate(fila):
+            ch = LATINAS.get(v, "?")
+            m = arriba[x]
+            if m == 0xA7:
+                ch = DAKUTEN.get(ch, ch + "゛")
+            elif m == 0xA8:
+                ch = HANDAKUTEN.get(ch, ch + "゜")
+            s += ch
+        out.append(s.rstrip())
+    return out
+
+
+DAKUTEN = dict(zip("かきくけこさしすせそたちつてとはひふへほカキクケコサシスセソタチツテトハヒフヘホウ",
+                   "がぎぐげござじずぜぞだぢづでどばびぶべぼガギグゲゴザジズゼゾダヂヅデドバビブベボヴ"))
+HANDAKUTEN = dict(zip("はひふへほハヒフヘホ", "ぱぴぷぺぽパピプペポ"))
+
+
+def pinta_letras(rom):
+    """Las 256 letras del banco 12 (8x8, blanco sobre negro), 16 por fila."""
+    from PIL import Image
+    o = Image.new("RGB", (16 * 9, 16 * 9), (40, 40, 60))
+    px = o.load()
+    for c in range(256):
+        x0, y0 = (c % 16) * 9, (c // 16) * 9
+        for y in range(8):
+            for x in range(4):
+                v = byte(rom, 12, 0xA000 + 32 * c + 4 * y + x)
+                for k, n in ((0, v >> 4), (1, v & 15)):
+                    px[x0 + 2 * x + k, y0 + y] = (255, 255, 255) if n else (0, 0, 0)
+    return o

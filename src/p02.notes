@@ -1,7 +1,4 @@
 # Notas del banco 02
-
-
-
 # --- A MANO, POR TANDAS (seccion que reescribe tools/mete_notas.py desde work/notas_pNN.txt) ---
 L 0x8200 escenas
 B 0x8200 Las escenas de antes de jugar: el logotipo de Toho, la presentacion (la mujer de Babilonia y su
@@ -133,8 +130,8 @@ B 0x8BEA Escribe A en la VRAM HL con la SUB-ROM (EXTROM 0109h).
 L 0x8BF4 fase7_prepara
 B 0x8BF4 Fase 7, habitaciones 3-8: prepara lo que cambia (p02:8C81: cuantos, la VRAM, la RAM).
 L 0x8C1C fase7_cambia
-B 0x8C1C Cada 60 cuadros (C0AF) borra un tramo de 8 lineas de la VRAM (p02:8C6D) y una loseta del mapa de
-B 0x8C1C choques: el suelo que se deshace.
+B 0x8C1C El suelo que se deshace: a los 60 cuadros de entrar (C0AF, de p02:8BF4) y luego cada 5, borra un tramo
+B 0x8C1C de 8 lineas de la VRAM (p02:8C6D) y su loseta del mapa de choques, hasta C0B1 tramos.
 L 0x8C6D borra_tramo
 L 0x8C87 laberinto_prepara
 L 0x8C92 laberinto

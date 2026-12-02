@@ -11,5 +11,5 @@ D 0xa97a 0xab62 mapa_A97A  El mapa de la habitacion 5.5: RLE de p01:6D00 (80-BF 
 D 0xab62 0xad41 mapa_AB62  El mapa de la habitacion 5.6: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
 D 0xad41 0xade1 losetas_fase8  El juego de losetas de la fase 8: 5 losetas de 8x8 (32 bytes, p00:47F1); las habitaciones usan hasta la 04h
 D 0xade1 0xae36 mapa_ADE1  El mapa de la habitacion 8.1: RLE de p01:6D00 (80-BF racha, C0-FE tira hasta FF, FF fin), 32 x 21 losetas
-D 0xae36 0xc000 resto_losetas  Resto detras de lo ultimo del banco: puntos de losetas de SCREEN 5 que ninguna palabra apunta; despues FF. No lo apunta ninguna palabra ni operando del codigo
+D 0xae36 0xc000 resto_losetas  Resto detras de lo ultimo del banco: unas 140 losetas de 8x8 (con letras al final) que no usa ninguna fase; despues FF. No lo apunta ninguna palabra ni operando del codigo
 # ---- fin de las zonas de tools/zonas.py ----

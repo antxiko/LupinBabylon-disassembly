@@ -49,9 +49,9 @@ class Ejecutado(unittest.TestCase):
             for y in range(8):
                 self.assertEqual(self.vram[vram_dir + 0x80 * y:vram_dir + 0x80 * y + 4],
                                  F.trozo(self.rom, 12, 0xA000 + 32 * c + 4 * y, 4))
-        # STAGE- en 0008h y LIFE en la linea siguiente (FE: +400h)
+        # STAGE・ en 0008h y LIFE en la linea siguiente (FE: +400h)
         txt = F.trozo(self.rom, 1, 0x728D, 12)
-        self.assertEqual(F.texto(txt), "STAGE-\nLIFE")
+        self.assertEqual(F.texto(txt), "STAGE・\nLIFE")
         for i, c in enumerate(txt[:6]):
             letra(c, 0x0008 + 4 * i)
         for i, c in enumerate(txt[7:11]):

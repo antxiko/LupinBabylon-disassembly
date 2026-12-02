@@ -1546,8 +1546,8 @@ fase7_prepara:
 	ret			;8c1b   ; hecho
 
 ; ----------------------------------------------------------------------
-; Cada 60 cuadros (C0AF) borra un tramo de 8 lineas de la VRAM (p02:8C6D) y una loseta del mapa de
-; choques: el suelo que se deshace.
+; El suelo que se deshace: a los 60 cuadros de entrar (C0AF, de p02:8BF4) y luego cada 5, borra un tramo
+; de 8 lineas de la VRAM (p02:8C6D) y su loseta del mapa de choques, hasta C0B1 tramos.
 ; ----------------------------------------------------------------------
 fase7_cambia:
 	ld hl,(0c0afh)		;8c1c   ; C0AF = 0?
